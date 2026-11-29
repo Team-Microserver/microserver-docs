@@ -16,7 +16,7 @@
         <link rel="prev" href="../multi_project_concepts/">
       
       
-        <link rel="next" href="../../../04_multi_project_transition/01_overview/multi_project_transition_overview/">
+        <link rel="next" href="../framework_datasource_mybatis_setup/">
       
       
         
@@ -1392,7 +1392,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../framework_datasource_mybatis_setup.md" class="md-nav__link">
+      <a href="../framework_datasource_mybatis_setup/" class="md-nav__link">
         
   
   
@@ -2980,13 +2980,14 @@
 </span><span id="__span-30-8"><a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a><span class="w">      </span><span class="nt">&quot;mainClass&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;io.github.microserverlab.microserver.runtime.MicroserverRuntimeApplication&quot;</span><span class="p">,</span>
 </span><span id="__span-30-9"><a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a><span class="w">      </span><span class="nt">&quot;projectName&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;microserver-runtime&quot;</span><span class="p">,</span>
 </span><span id="__span-30-10"><a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a><span class="w">      </span><span class="nt">&quot;cwd&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;${workspaceFolder}/microserver-runtime&quot;</span><span class="p">,</span>
-</span><span id="__span-30-11"><a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a><span class="w">      </span><span class="nt">&quot;vmArgs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-</span><span id="__span-30-12"><a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a><span class="w">        </span><span class="s2">&quot;-Dspring.profiles.active=local&quot;</span><span class="p">,</span>
-</span><span id="__span-30-13"><a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a><span class="w">        </span><span class="s2">&quot;-Dmicroserver.resource-dir=${workspaceFolder}/microserver_resource&quot;</span>
-</span><span id="__span-30-14"><a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a><span class="w">      </span><span class="p">]</span>
-</span><span id="__span-30-15"><a id="__codelineno-30-15" name="__codelineno-30-15" href="#__codelineno-30-15"></a><span class="w">    </span><span class="p">}</span>
-</span><span id="__span-30-16"><a id="__codelineno-30-16" name="__codelineno-30-16" href="#__codelineno-30-16"></a><span class="w">  </span><span class="p">]</span>
-</span><span id="__span-30-17"><a id="__codelineno-30-17" name="__codelineno-30-17" href="#__codelineno-30-17"></a><span class="p">}</span>
+</span><span id="__span-30-11"><a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a><span class="w">      </span><span class="nt">&quot;console&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;integratedTerminal&quot;</span><span class="p">,</span>
+</span><span id="__span-30-12"><a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a><span class="w">      </span><span class="nt">&quot;vmArgs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-30-13"><a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a><span class="w">        </span><span class="s2">&quot;-Dspring.profiles.active=local&quot;</span><span class="p">,</span>
+</span><span id="__span-30-14"><a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a><span class="w">        </span><span class="s2">&quot;-Dmicroserver.resource-dir=${workspaceFolder}/microserver_resource&quot;</span>
+</span><span id="__span-30-15"><a id="__codelineno-30-15" name="__codelineno-30-15" href="#__codelineno-30-15"></a><span class="w">      </span><span class="p">]</span>
+</span><span id="__span-30-16"><a id="__codelineno-30-16" name="__codelineno-30-16" href="#__codelineno-30-16"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-30-17"><a id="__codelineno-30-17" name="__codelineno-30-17" href="#__codelineno-30-17"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-30-18"><a id="__codelineno-30-18" name="__codelineno-30-18" href="#__codelineno-30-18"></a><span class="p">}</span>
 </span></code></pre></div>
 <p><code>projectName</code>은 Runtime의 <code>rootProject.name</code>과 일치시킨다. VS Code에서 <strong>Run and Debug → Microserver Runtime (local)</strong> 을 선택하여 실행한다. Framework에는 실행 진입점이 없으므로 실행 설정을 만들지 않는다.</p>
 <h3 id="73">7.3 테스트 설정<a class="headerlink" href="#73" title="Permanent link">&para;</a></h3>
@@ -3040,24 +3041,36 @@
 </span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>./gradlew<span class="w"> </span>bootRun<span class="w"> </span>--args<span class="o">=</span><span class="s2">&quot;--spring.profiles.active=local --microserver.resource-dir=\&quot;</span><span class="nv">$resource_dir</span><span class="s2">\&quot;&quot;</span>
 </span></code></pre></div>
 <p><code>bootRun --args</code>는 실행할 애플리케이션의 인수를 지정한다. Gradle에 전달한 임의의 <code>-D</code> 시스템 속성이 애플리케이션 JVM에 자동 전달된다고 가정하지 않고, 위 명령처럼 애플리케이션 인수를 명시한다.</p>
-<p>로그에서 <code>local</code> 프로파일 활성화와 <code>Started MicroserverRuntimeApplication</code>을 확인한다. 아직 Controller가 없으므로 브라우저에서 루트 URL을 열었을 때 404가 표시될 수 있다. 이번 단계에서는 기동 로그로 확인하고, 확인이 끝나면 <code>Ctrl+C</code>로 종료한다.</p>
+<p>명령을 입력한 터미널에서 이번 실행의 Spring Boot 로그를 확인한다. 로그 앞의 시간과 PID를 제외하면 다음과 같은 메시지가 보인다.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>The following 1 profile is active: &quot;local&quot;
+</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>Started MicroserverRuntimeApplication in ... seconds
+</span></code></pre></div>
+<p>첫 줄은 실제 활성 프로파일이 <code>local</code> 하나임을 보여주고, 두 번째 줄은 Runtime이 기동을 마쳤음을 보여준다. 두 줄을 모두 확인한 뒤 같은 터미널에서 <code>Ctrl+C</code>를 눌러 종료한다. 아직 Controller가 없으므로 브라우저에서 루트 URL을 열면 404가 표시될 수 있다.</p>
 <p>기존 애플리케이션이 8080 포트를 사용한다면 종료한 뒤 실행하거나, 위 실행 인수에 <code>--server.port=8081</code>을 추가한다. VS Code에서는 필요하면 launch 항목에 <code>"args": "--server.port=8081"</code>을 추가한다.</p>
 <h3 id="83-vs-code">8.3 VS Code에서 실행<a class="headerlink" href="#83-vs-code" title="Permanent link">&para;</a></h3>
-<p>터미널에서 실행한 애플리케이션을 종료한 뒤 Run and Debug에서 신규 Runtime 구성을 실행한다. 같은 <code>local</code> 프로파일로 기동하는지 확인하고, 확인 후 디버그 중지 버튼으로 종료한다.</p>
-<p>Gradle 실행과 VS Code 실행은 서로 다른 실행 경로이므로 두 경로를 각각 확인한다.</p>
+<ol>
+<li>8.2의 Gradle 실행을 <code>Ctrl+C</code>로 종료하고 터미널 프롬프트가 돌아왔는지 확인한다.</li>
+<li>VS Code의 <strong>Run and Debug</strong>에서 <strong>Microserver Runtime (local)</strong> 을 선택하고 실행 버튼을 누르거나 <code>F5</code>를 누른다.</li>
+<li>VS Code 하단 <strong>Terminal</strong> 패널에서 디버그 실행 직후 출력된 새 로그를 확인한다. 7.2의 <code>"console": "integratedTerminal"</code> 설정으로 여기에 로그가 표시된다. 8.2와 마찬가지로 활성 프로파일이 <code>local</code> 하나이고 <code>Started MicroserverRuntimeApplication</code>이 출력되면 확인을 마친다.</li>
+<li>디버그 도구 모음의 <strong>Stop</strong> 버튼으로 종료한다.</li>
+</ol>
+<blockquote>
+<p><strong>팁</strong></p>
+<p>두 실행에서 <code>local</code>을 전달하는 설정이 다르다. Gradle은 8.2의 <code>bootRun --args</code>로 애플리케이션에 <code>--spring.profiles.active=local</code>을 전달하고, VS Code는 7.2의 <code>launch.json</code>에 있는 <code>vmArgs</code>로 JVM에 <code>-Dspring.profiles.active=local</code>을 전달한다. 기본 프로파일이나 다른 프로파일이 표시되면 해당 실행의 설정을 확인하고, 그 경로에서 다시 실행해 새 로그를 확인한다. <code>local</code>이 표시돼도 <code>Started</code> 로그가 나오기 전에 종료되면 그 실행의 오류 로그를 확인한다.</p>
+</blockquote>
 <h2 id="9">9. 파일 관리와 완료 기준<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
 <h3 id="91-gitignore">9.1 .gitignore<a class="headerlink" href="#91-gitignore" title="Permanent link">&para;</a></h3>
 <p>Framework 루트와 Runtime 루트에 각각 <code>.gitignore</code>를 만든다. 기존 파일이 있다면 내용을 통합한다.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a># Gradle 캐시와 빌드 결과
-</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>.gradle/
-</span><span id="__span-36-3"><a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>**/build/
-</span><span id="__span-36-4"><a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>
-</span><span id="__span-36-5"><a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a># 개발 PC 전용 로컬 연결 설정
-</span><span id="__span-36-6"><a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>/gradle.properties
-</span><span id="__span-36-7"><a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>
-</span><span id="__span-36-8"><a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a># OS 생성 파일
-</span><span id="__span-36-9"><a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>.DS_Store
-</span><span id="__span-36-10"><a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a>Thumbs.db
+<div class="language-text highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a># Gradle 캐시와 빌드 결과
+</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>.gradle/
+</span><span id="__span-37-3"><a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>**/build/
+</span><span id="__span-37-4"><a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>
+</span><span id="__span-37-5"><a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a># 개발 PC 전용 로컬 연결 설정
+</span><span id="__span-37-6"><a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>/gradle.properties
+</span><span id="__span-37-7"><a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>
+</span><span id="__span-37-8"><a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a># OS 생성 파일
+</span><span id="__span-37-9"><a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>.DS_Store
+</span><span id="__span-37-10"><a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a>Thumbs.db
 </span></code></pre></div>
 <p>Wrapper의 JAR을 포함한 4개 파일은 Git 관리 대상이다. <code>*.jar</code>를 일괄 제외하는 설정을 추가하지 않는다. 이번 <code>gradle.properties</code>는 개발 PC 전용이므로 제외한다. 공통으로 공유할 빌드 속성이 생기면 공유 설정과 개인 설정의 저장 위치를 다시 정리한다.</p>
 <p>Framework와 Runtime은 각각 독립된 Git 저장 단위로 관리하는 방향이다. 원격 저장소, 기존 저장소와의 연결, 초기 커밋·push는 실제 프로젝트를 구성하는 단계에서 확정한다. 외부 리소스의 접속 비밀번호를 소스 저장 대상에 포함하지 않는다.</p>
@@ -3164,11 +3177,11 @@
 </tr>
 <tr>
 <td>Gradle 실행</td>
-<td>Runtime 기동 완료 로그 확인</td>
+<td>명령을 실행한 터미널에서 <code>local</code> 활성화와 Runtime 기동 완료 로그 확인</td>
 </tr>
 <tr>
 <td>VS Code 실행</td>
-<td>신규 Runtime 실행 설정으로 기동</td>
+<td><code>Microserver Runtime (local)</code> 실행 후 VS Code 터미널의 새 로그에서 <code>local</code> 활성화와 Runtime 기동 완료 확인</td>
 </tr>
 </tbody>
 </table>
@@ -3221,7 +3234,7 @@
 </tbody>
 </table>
 <h2 id="11">11. 다음 단계<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
-<p>다음 <strong>DataSource·MyBatis 공통 프로젝트 구성</strong>에서는 기존 DataSource·트랜잭션·MyBatis 세션 구현을 대응하는 공통 프로젝트에 배치한다. Framework 자동 구성 등록, Runtime 업무 매퍼 등록, Mapper XML의 소유권과 클래스패스도 함께 정리한다.</p>
+<p>다음 <a href="../framework_datasource_mybatis_setup/">DataSource·MyBatis 공통 프로젝트 구성</a>에서는 기존 DataSource·트랜잭션·MyBatis 세션 구현을 대응하는 공통 프로젝트에 배치한다. Framework 자동 구성 등록, Runtime 업무 매퍼 등록, Mapper XML의 소유권과 클래스패스도 함께 정리한다.</p>
 <p>이번에 만든 프로젝트 골격에 실제 공통 구현을 추가하여 Runtime에서 두 DB를 사용하는 구성으로 진행한다.</p>
 <h2 id="_2">참고<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <ul>

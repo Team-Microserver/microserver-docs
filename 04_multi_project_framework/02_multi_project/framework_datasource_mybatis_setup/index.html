@@ -1,0 +1,2683 @@
+
+<!doctype html>
+<html lang="ko" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="금융 SI 프로젝트를 위한 Spring Boot 기반 MicroServer 표준 Framework 구축 및 운영 가이드">
+      
+      
+        <meta name="author" content="Team MicroServer">
+      
+      
+      
+        <link rel="prev" href="../multi_project_setup/">
+      
+      
+        <link rel="next" href="../../../04_multi_project_transition/01_overview/multi_project_transition_overview/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>DataSource·MyBatis 공통 프로젝트 구성 - MicroServer 구축 가이드</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#datasourcemybatis" class="md-skip">
+          콘텐츠로 이동
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="상단/헤더">
+    <a href="../../.." title="MicroServer 구축 가이드" class="md-header__button md-logo" aria-label="MicroServer 구축 가이드" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MicroServer 구축 가이드
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              DataSource·MyBatis 공통 프로젝트 구성
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="검색" placeholder="검색" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="검색">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="공유" aria-label="공유" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="지우기" aria-label="지우기" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            검색 초기화
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="탭" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../01_microserver_introduction/01_what_is_microserver/" class="md-tabs__link">
+          
+  
+  
+  MicroServer 소개
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../02_development_environment/01_principles/development_environment_principles/" class="md-tabs__link">
+          
+  
+  
+  개발 환경 구성
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../03_project_creation_verification/01_project_creation/spring_boot_project_create/" class="md-tabs__link">
+          
+  
+  
+  프로젝트 생성 및 검증
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../multi_project_framework/" class="md-tabs__link">
+          
+  
+  
+  멀티프로젝트 프레임워크 구성
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../04_multi_project_transition/01_overview/multi_project_transition_overview/" class="md-tabs__link">
+          
+  
+  
+  멀티 프로젝트 전환(백업)
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../05_feature_development/01_framework_configuration/framework_feature_overview/" class="md-tabs__link">
+          
+  
+  
+  기능 개발
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../06_server_devops/01_overview/server_devops_overview/" class="md-tabs__link">
+          
+  
+  
+  서버 및 DevOps 환경
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../99_appendix/01_guide_management/git_commit_convention/" class="md-tabs__link">
+          
+  
+  
+  부록 / 문서 환경
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="네비게이션" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="MicroServer 구축 가이드" class="md-nav__button md-logo" aria-label="MicroServer 구축 가이드" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MicroServer 구축 가이드
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../01_microserver_introduction/01_what_is_microserver/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MicroServer 소개
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../02_development_environment/01_principles/development_environment_principles/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    개발 환경 구성
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../../03_project_creation_verification/01_project_creation/spring_boot_project_create/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    프로젝트 생성 및 검증
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    멀티프로젝트 프레임워크 구성
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    멀티프로젝트 프레임워크 구성
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../multi_project_framework/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    멀티프로젝트 프레임워크 구성
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../lombok_setup/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    참고
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../01_datasource/datasource_framework_setup/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DataSource 구성
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    멀티프로젝트 구성
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    멀티프로젝트 구성
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multi_project_concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    개념 및 설계원칙
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multi_project_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    프로젝트 생성과 개발 환경 구성
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DataSource·MyBatis 공통 프로젝트 구성
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DataSource·MyBatis 공통 프로젝트 구성
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="목차">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      목차
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 의존성 추가
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 의존성 추가">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-datasource-jdbc-lombok" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 DataSource 모듈 — JDBC와 Lombok
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-mybatis-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 MyBatis 모듈 — 세션과 매퍼 API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-runtime-h2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Runtime — 로컬 H2 드라이버
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 외부 YAML 연결
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 외부 YAML 연결">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-datasource-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 외부 DataSource YAML 준비
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-mybatis-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 외부 MyBatis YAML 준비
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-runtime-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Runtime에서 외부 YAML 두 개 가져오기
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-datasource" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. DataSource와 트랜잭션 관리자 등록
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. DataSource와 트랜잭션 관리자 등록">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-java" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 기존 Java 파일 두 개 복사
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Framework에서 두 풀과 트랜잭션 관리자 구성
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-spring-boot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Spring Boot 자동 구성 목록에 등록
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-mybatis-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. MyBatis 세션과 Framework 매퍼 구성
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. MyBatis 세션과 Framework 매퍼 구성">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 설정 클래스와 매퍼 파일 복사
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 설정 클래스 수정 및 세션 연결 확인
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-mybatis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 MyBatis 자동 구성 목록에 등록
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-runtime-sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Runtime 업무 매퍼와 SQL 배치
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Runtime 업무 매퍼와 SQL 배치">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 업무 파일 4개 복사
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-java-business" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Java 패키지를 바꾸고 Business 세션에 연결
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-sql-xml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 SQL XML을 새 매퍼 이름에 연결
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 빌드와 기동 확인
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 빌드와 기동 확인">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-gradle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Gradle 빌드와 로컬 의존성 확인
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-gradle-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Gradle로 Runtime 실행
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-vs-code-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 VS Code에서 Runtime 실행
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 통합 테스트로 매퍼 조회 확인
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multi_project_verification.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    통합 테스트와 패키징·실행 검증
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../framework_release_versioning.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Framework 배포와 버전 관리
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../../04_multi_project_transition/01_overview/multi_project_transition_overview/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    멀티 프로젝트 전환(백업)
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../../05_feature_development/01_framework_configuration/framework_feature_overview/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    기능 개발
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../06_server_devops/01_overview/server_devops_overview/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    서버 및 DevOps 환경
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../../99_appendix/01_guide_management/git_commit_convention/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    부록 / 문서 환경
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="목차">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      목차
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 의존성 추가
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 의존성 추가">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-datasource-jdbc-lombok" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 DataSource 모듈 — JDBC와 Lombok
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-mybatis-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 MyBatis 모듈 — 세션과 매퍼 API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-runtime-h2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Runtime — 로컬 H2 드라이버
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 외부 YAML 연결
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 외부 YAML 연결">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-datasource-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 외부 DataSource YAML 준비
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-mybatis-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 외부 MyBatis YAML 준비
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-runtime-yaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Runtime에서 외부 YAML 두 개 가져오기
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-datasource" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. DataSource와 트랜잭션 관리자 등록
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. DataSource와 트랜잭션 관리자 등록">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-java" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 기존 Java 파일 두 개 복사
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Framework에서 두 풀과 트랜잭션 관리자 구성
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-spring-boot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Spring Boot 자동 구성 목록에 등록
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-mybatis-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. MyBatis 세션과 Framework 매퍼 구성
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. MyBatis 세션과 Framework 매퍼 구성">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 설정 클래스와 매퍼 파일 복사
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 설정 클래스 수정 및 세션 연결 확인
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-mybatis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 MyBatis 자동 구성 목록에 등록
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-runtime-sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Runtime 업무 매퍼와 SQL 배치
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Runtime 업무 매퍼와 SQL 배치">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 업무 파일 4개 복사
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-java-business" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Java 패키지를 바꾸고 Business 세션에 연결
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-sql-xml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 SQL XML을 새 매퍼 이름에 연결
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 빌드와 기동 확인
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 빌드와 기동 확인">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-gradle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Gradle 빌드와 로컬 의존성 확인
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-gradle-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Gradle로 Runtime 실행
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-vs-code-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 VS Code에서 Runtime 실행
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 통합 테스트로 매퍼 조회 확인
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="datasourcemybatis">DataSource·MyBatis 공통 프로젝트 구성<a class="headerlink" href="#datasourcemybatis" title="Permanent link">&para;</a></h1>
+<p>Framework Starter를 의존하는 Runtime에서 <strong>Framework DB와 Business DB를 각각 연결하고, 각 매퍼가 담당 DB에서 SQL을 실행하도록</strong> 구성한다. 작업 기준은 <a href="../multi_project_setup/">프로젝트 생성과 개발 환경 구성</a>을 마친 <code>workspace</code>다. 기존 <code>workspace/microserver</code>의 구현을 참고해 새 프로젝트에 파일을 복사하고 아래 순서로 변경한다.</p>
+<h2 id="1">1. 의존성 추가<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p><strong>목적</strong> — 공통 모듈에 DB 연결과 SQL 실행 기능을 추가하고, Runtime에서 사용할 JDBC 드라이버를 선택한다.</p>
+<p>파일 경로는 <code>workspace</code> 기준이다. 기존 <code>dependencies</code> 블록이 있으면 예제에서 필요한 선언을 그 안에 추가한다.</p>
+<h3 id="11-datasource-jdbc-lombok">1.1 DataSource 모듈 — JDBC와 Lombok<a class="headerlink" href="#11-datasource-jdbc-lombok" title="Permanent link">&para;</a></h3>
+<p><code>workspace/microserver-framework/microserver-framework-datasource/build.gradle</code></p>
+<div class="language-groovy highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">dependencies</span><span class="w"> </span><span class="o">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="c1">// Spring JDBC, 트랜잭션 API, HikariCP를 제공한다.</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="n">api</span><span class="w"> </span><span class="s1">&#39;org.springframework.boot:spring-boot-starter-jdbc&#39;</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="c1">// 설정 속성 클래스의 @Getter와 @Setter를 컴파일할 때 처리한다.</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="n">compileOnly</span><span class="w"> </span><span class="s1">&#39;org.projectlombok:lombok&#39;</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="n">annotationProcessor</span><span class="w"> </span><span class="n">platform</span><span class="o">(</span><span class="s2">&quot;org.springframework.boot:spring-boot-dependencies:${rootProject.springBootVersion}&quot;</span><span class="o">)</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="n">annotationProcessor</span><span class="w"> </span><span class="s1">&#39;org.projectlombok:lombok&#39;</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="o">}</span>
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Lombok 버전 관리</p>
+<p>Gradle의 <code>annotationProcessor</code>는 별도의 의존성 구성이므로, 여기도 Framework 루트와 같은 Spring Boot BOM을 적용한다.</p>
+</div>
+<h3 id="12-mybatis-api">1.2 MyBatis 모듈 — 세션과 매퍼 API<a class="headerlink" href="#12-mybatis-api" title="Permanent link">&para;</a></h3>
+<p><code>workspace/microserver-framework/microserver-framework-mybatis/build.gradle</code></p>
+<div class="language-groovy highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">dependencies</span><span class="w"> </span><span class="o">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="c1">// 두 DB의 세션을 구성하는 데 사용하는 기존 DataSource 모듈 의존성이다.</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="n">implementation</span><span class="w"> </span><span class="n">project</span><span class="o">(</span><span class="s1">&#39;:microserver-framework-datasource&#39;</span><span class="o">)</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="c1">// Runtime에서도 @MapperScan과 @Param을 사용할 수 있도록 공개한다.</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="n">api</span><span class="w"> </span><span class="s1">&#39;org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0&#39;</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="o">}</span>
+</span></code></pre></div>
+<h3 id="13-runtime-h2">1.3 Runtime — 로컬 H2 드라이버<a class="headerlink" href="#13-runtime-h2" title="Permanent link">&para;</a></h3>
+<p><code>workspace/microserver-runtime/build.gradle</code></p>
+<p>기존 <code>dependencies</code> 블록에 아래 한 줄을 추가한다.</p>
+<div class="language-groovy highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// local 프로파일이 사용하는 H2 JDBC 드라이버를 실행 클래스패스에 추가한다.</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">runtimeOnly</span><span class="w"> </span><span class="s1">&#39;com.h2database:h2&#39;</span>
+</span></code></pre></div>
+<p>Starter의 두 공통 모듈 <code>api</code> 선언과 앞 가이드의 Spring Boot BOM·Java Toolchain 설정을 유지한다. <a href="../../gradle/gradle_api_dependency/">Gradle <code>api</code>와 <code>implementation</code></a> · <a href="https://github.com/mybatis/spring-boot-starter/releases">MyBatis Starter 릴리스</a></p>
+<h2 id="2-yaml">2. 외부 YAML 연결<a class="headerlink" href="#2-yaml" title="Permanent link">&para;</a></h2>
+<p><strong>목적</strong> — Runtime이 실행 환경에서 받은 프로파일과 리소스 경로로 DB 접속 정보와 매퍼 위치를 읽게 한다.</p>
+<h3 id="21-datasource-yaml">2.1 외부 DataSource YAML 준비<a class="headerlink" href="#21-datasource-yaml" title="Permanent link">&para;</a></h3>
+<p><code>workspace/microserver_resource/config/application-context/local/application-datasource.yml</code></p>
+<p>기존 파일을 열어 <code>microserver.datasource</code> 아래에 <code>framework</code>와 <code>business</code>가 있는지 확인한다. 두 블록이 있으면 기존 값을 유지한다. 아래는 파일이 없을 때 사용할 로컬 H2 예시다. 이미 다른 로컬 DB를 사용 중이면 해당 환경의 접속 정보를 사용한다.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">microserver</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">datasource</span><span class="p">:</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">framework</span><span class="p">:</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">driver-class-name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">org.h2.Driver</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">jdbc-url</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;jdbc:h2:mem:frameworkdb;DB_CLOSE_DELAY=-1&#39;</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sa</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">      </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;&#39;</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">      </span><span class="nt">maximum-pool-size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">      </span><span class="nt">minimum-idle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="nt">business</span><span class="p">:</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">      </span><span class="nt">driver-class-name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">org.h2.Driver</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">      </span><span class="nt">jdbc-url</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;jdbc:h2:mem:businessdb;DB_CLOSE_DELAY=-1&#39;</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">      </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sa</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">      </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;&#39;</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">      </span><span class="nt">maximum-pool-size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">      </span><span class="nt">minimum-idle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+</span></code></pre></div>
+<h3 id="22-mybatis-yaml">2.2 외부 MyBatis YAML 준비<a class="headerlink" href="#22-mybatis-yaml" title="Permanent link">&para;</a></h3>
+<p><code>workspace/microserver_resource/config/application-context/local/application-mybatis.yml</code></p>
+<p>기존 파일이 아래와 같으면 그대로 사용한다. 파일이 없으면 생성하고, 기존 경로가 다르면 아래 값으로 맞춘다. 4절과 5절에서 XML을 이 경로에 맞춰 배치한다.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">microserver</span><span class="p">:</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">mybatis</span><span class="p">:</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">config-location</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;classpath:/mybatis/mybatis-config.xml&#39;</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nt">framework</span><span class="p">:</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">mapper-locations</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;classpath*:mybatis/mapper/framework/**/*.xml&#39;</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nt">business</span><span class="p">:</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="nt">mapper-locations</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;classpath*:mybatis/mapper/business/**/*.xml&#39;</span>
+</span></code></pre></div>
+<h3 id="23-runtime-yaml">2.3 Runtime에서 외부 YAML 두 개 가져오기<a class="headerlink" href="#23-runtime-yaml" title="Permanent link">&para;</a></h3>
+<p><code>workspace/microserver-runtime/src/main/resources/application.yml</code></p>
+<ul>
+<li>기존 <code>spring.config.import</code>에 아래 두 경로가 있는지 확인하고, 빠진 항목을 추가한다.</li>
+<li><code>spring.autoconfigure.exclude</code>에 <code>MybatisAutoConfiguration</code>을 추가한다. 두 DB용 세션은 4절의 Java 설정에서 등록한다.</li>
+<li><code>spring.sql.init.mode: never</code>를 유지한다. 테스트 데이터는 검증 단계에서 준비한다.</li>
+</ul>
+<p><strong>수정 후 예시</strong>는 아래와 같다. 기존 애플리케이션 이름과 다른 설정은 유지하고, 아래 항목을 기존 <code>spring:</code> 블록에 합친다.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">spring</span><span class="p">:</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">application</span><span class="p">:</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">microserver-runtime</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">config</span><span class="p">:</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nt">import</span><span class="p">:</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&#39;file:${microserver.resource-dir}/config/application-context/${spring.profiles.active}/application-datasource.yml&#39;</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&#39;file:${microserver.resource-dir}/config/application-context/${spring.profiles.active}/application-mybatis.yml&#39;</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="nt">autoconfigure</span><span class="p">:</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="nt">exclude</span><span class="p">:</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">org.mybatis.spring.boot.autoconfigure.MybatisAutoConfiguration</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="nt">sql</span><span class="p">:</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="nt">init</span><span class="p">:</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">      </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">never</span>
+</span></code></pre></div>
+<h3 id="24">2.4 완료 기준<a class="headerlink" href="#24" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>workspace/microserver_resource/config/application-context/local/</code>에 외부 YAML 두 개가 있고, DataSource YAML에는 두 DB 접속 설정, MyBatis YAML에는 공통 설정 XML 경로와 DB별 매퍼 패턴이 있다.</li>
+<li>Runtime의 <code>application.yml</code>에 두 파일의 import 경로와 MyBatis 기본 자동 구성 제외 항목이 있다.</li>
+<li>실행 설정에서 <code>spring.profiles.active=local</code>, <code>microserver.resource-dir</code>에는 <code>workspace/microserver_resource</code>의 절대 경로를 전달한다. 이 값으로 두 import가 위 <code>local/</code> 디렉터리를 가리킨다. <a href="../multi_project_setup/#82">Gradle·VS Code 실행 설정 확인</a></li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">외부 YAML과 XML을 찾는 위치</p>
+<p><code>file:</code>은 실행 환경의 파일시스템에서 YAML을 읽는다. <code>classpath:</code>는 빌드된 Runtime 또는 Framework 라이브러리에서 공통 XML을 찾고, <code>classpath*:</code>는 와일드카드로 DB별 매퍼 XML을 검색한다. 이 절에서는 YAML 연결을 준비하고, 실제 로딩과 DB 연결은 6절에서 기동 로그로 확인한다.</p>
+<p><a href="../../01_datasource/datasource_framework_setup/">DataSource 설정 항목</a> · <a href="../../01_datasource/mybatis_mapper_setup/">MyBatis 설정 항목</a></p>
+</div>
+<h2 id="3-datasource">3. DataSource와 트랜잭션 관리자 등록<a class="headerlink" href="#3-datasource" title="Permanent link">&para;</a></h2>
+<p><strong>목적</strong> — 두 DB에 독립적인 커넥션 풀을 만들고, 각 풀에 JDBC 트랜잭션 관리자를 연결한다.</p>
+<h3 id="31-java">3.1 기존 Java 파일 두 개 복사<a class="headerlink" href="#31-java" title="Permanent link">&para;</a></h3>
+<p>아래 원본 폴더에서 <code>MicroServerDataSourceProperties.java</code>와 <code>MicroServerDataSourceConfig.java</code>를 목적지 폴더로 복사한다. 목적지 폴더가 없으면 생성한다. 두 파일의 <code>package</code> 선언은 유지한다.</p>
+<p><strong>원본 폴더</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>workspace/microserver/src/main/java/io/github/microserverlab/microserver/framework/datasource/
+</span></code></pre></div>
+<p><strong>목적지 폴더</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>workspace/microserver-framework/microserver-framework-datasource/src/main/java/io/github/microserverlab/microserver/framework/datasource/
+</span></code></pre></div>
+<p>복사한 <code>MicroServerDataSourceProperties.java</code>에서 아래 구성을 확인하고 그대로 사용한다. 이 클래스가 2.1의 YAML 속성을 두 객체에 각각 바인딩한다.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nd">@Getter</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nd">@ConfigurationProperties</span><span class="p">(</span><span class="n">prefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;microserver.datasource&quot;</span><span class="p">)</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MicroServerDataSourceProperties</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">DataSourceProperty</span><span class="w"> </span><span class="n">framework</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DataSourceProperty</span><span class="p">();</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">DataSourceProperty</span><span class="w"> </span><span class="n">business</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DataSourceProperty</span><span class="p">();</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span><span class="nd">@Getter</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">    </span><span class="nd">@Setter</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">class</span> <span class="nc">DataSourceProperty</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">driverClassName</span><span class="p">;</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">jdbcUrl</span><span class="p">;</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">username</span><span class="p">;</span>
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">password</span><span class="p">;</span>
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">maximumPoolSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">minimumIdle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="p">}</span>
+</span></code></pre></div>
+<h3 id="32-framework">3.2 Framework에서 두 풀과 트랜잭션 관리자 구성<a class="headerlink" href="#32-framework" title="Permanent link">&para;</a></h3>
+<p>3.1에서 복사한 <code>MicroServerDataSourceConfig.java</code>를 열고 아래 순서로 수정한다.</p>
+<ol>
+<li><strong>설정 클래스 선언 교체</strong> — 기존 <code>@Configuration</code>과 해당 import를 제거한다. 아래 예제의 <code>@AutoConfiguration(before = { ... })</code>과 관련 import를 적용한다.</li>
+<li><strong>두 풀의 설정 확인</strong> — <code>@EnableConfigurationProperties</code>를 유지한다. <code>frameworkDataSource</code>는 <code>properties.getFramework()</code>, <code>businessDataSource</code>는 <code>properties.getBusiness()</code>로 각 풀을 만든다.</li>
+<li><strong>관리자를 담당 풀에 연결</strong> — 두 트랜잭션 관리자 메서드에 각각 <code>@Qualifier("frameworkDataSource")</code>와 <code>@Qualifier("businessDataSource")</code>를 유지한다. Business DataSource와 Business 트랜잭션 관리자의 <code>@Primary</code>도 유지한다.</li>
+<li><strong>저장 후 3.3절 진행</strong> — <code>AutoConfiguration.imports</code>에 이 설정 클래스를 등록한다.</li>
+</ol>
+<p><strong>수정 후 전체 예시</strong></p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">package</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.framework.datasource</span><span class="p">;</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">javax.sql.DataSource</span><span class="p">;</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">com.zaxxer.hikari.HikariConfig</span><span class="p">;</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="kn">import</span><span class="w"> </span><span class="nn">com.zaxxer.hikari.HikariDataSource</span><span class="p">;</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.beans.factory.annotation.Qualifier</span><span class="p">;</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.autoconfigure.AutoConfiguration</span><span class="p">;</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.context.properties.EnableConfigurationProperties</span><span class="p">;</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration</span><span class="p">;</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration</span><span class="p">;</span>
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.context.annotation.Bean</span><span class="p">;</span>
+</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.context.annotation.Primary</span><span class="p">;</span>
+</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.jdbc.datasource.DataSourceTransactionManager</span><span class="p">;</span>
+</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.transaction.PlatformTransactionManager</span><span class="p">;</span>
+</span><span id="__span-9-16"><a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>
+</span><span id="__span-9-17"><a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="nd">@AutoConfiguration</span><span class="p">(</span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-18"><a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="w">        </span><span class="n">DataSourceAutoConfiguration</span><span class="p">.</span><span class="na">class</span><span class="p">,</span>
+</span><span id="__span-9-19"><a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="w">        </span><span class="n">DataSourceTransactionManagerAutoConfiguration</span><span class="p">.</span><span class="na">class</span>
+</span><span id="__span-9-20"><a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="p">})</span>
+</span><span id="__span-9-21"><a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="nd">@EnableConfigurationProperties</span><span class="p">(</span><span class="n">MicroServerDataSourceProperties</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+</span><span id="__span-9-22"><a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MicroServerDataSourceConfig</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-23"><a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>
+</span><span id="__span-9-24"><a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="w">    </span><span class="nd">@Bean</span>
+</span><span id="__span-9-25"><a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">DataSource</span><span class="w"> </span><span class="nf">frameworkDataSource</span><span class="p">(</span><span class="n">MicroServerDataSourceProperties</span><span class="w"> </span><span class="n">properties</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-26"><a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">createDataSource</span><span class="p">(</span><span class="s">&quot;microserver-framework-pool&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="na">getFramework</span><span class="p">());</span>
+</span><span id="__span-9-27"><a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-9-28"><a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>
+</span><span id="__span-9-29"><a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a><span class="w">    </span><span class="nd">@Bean</span>
+</span><span id="__span-9-30"><a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a><span class="w">    </span><span class="nd">@Primary</span>
+</span><span id="__span-9-31"><a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">DataSource</span><span class="w"> </span><span class="nf">businessDataSource</span><span class="p">(</span><span class="n">MicroServerDataSourceProperties</span><span class="w"> </span><span class="n">properties</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-32"><a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">createDataSource</span><span class="p">(</span><span class="s">&quot;microserver-business-pool&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">properties</span><span class="p">.</span><span class="na">getBusiness</span><span class="p">());</span>
+</span><span id="__span-9-33"><a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-9-34"><a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>
+</span><span id="__span-9-35"><a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a><span class="w">    </span><span class="nd">@Bean</span>
+</span><span id="__span-9-36"><a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">PlatformTransactionManager</span><span class="w"> </span><span class="nf">frameworkTransactionManager</span><span class="p">(</span>
+</span><span id="__span-9-37"><a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a><span class="w">            </span><span class="nd">@Qualifier</span><span class="p">(</span><span class="s">&quot;frameworkDataSource&quot;</span><span class="p">)</span><span class="w"> </span><span class="n">DataSource</span><span class="w"> </span><span class="n">dataSource</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-38"><a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DataSourceTransactionManager</span><span class="p">(</span><span class="n">dataSource</span><span class="p">);</span>
+</span><span id="__span-9-39"><a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-9-40"><a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a>
+</span><span id="__span-9-41"><a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a><span class="w">    </span><span class="nd">@Bean</span>
+</span><span id="__span-9-42"><a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a><span class="w">    </span><span class="nd">@Primary</span>
+</span><span id="__span-9-43"><a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">PlatformTransactionManager</span><span class="w"> </span><span class="nf">businessTransactionManager</span><span class="p">(</span>
+</span><span id="__span-9-44"><a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a><span class="w">            </span><span class="nd">@Qualifier</span><span class="p">(</span><span class="s">&quot;businessDataSource&quot;</span><span class="p">)</span><span class="w"> </span><span class="n">DataSource</span><span class="w"> </span><span class="n">dataSource</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-45"><a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DataSourceTransactionManager</span><span class="p">(</span><span class="n">dataSource</span><span class="p">);</span>
+</span><span id="__span-9-46"><a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-9-47"><a id="__codelineno-9-47" name="__codelineno-9-47" href="#__codelineno-9-47"></a>
+</span><span id="__span-9-48"><a id="__codelineno-9-48" name="__codelineno-9-48" href="#__codelineno-9-48"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">DataSource</span><span class="w"> </span><span class="nf">createDataSource</span><span class="p">(</span>
+</span><span id="__span-9-49"><a id="__codelineno-9-49" name="__codelineno-9-49" href="#__codelineno-9-49"></a><span class="w">            </span><span class="n">String</span><span class="w"> </span><span class="n">poolName</span><span class="p">,</span><span class="w"> </span><span class="n">MicroServerDataSourceProperties</span><span class="p">.</span><span class="na">DataSourceProperty</span><span class="w"> </span><span class="n">property</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-50"><a id="__codelineno-9-50" name="__codelineno-9-50" href="#__codelineno-9-50"></a><span class="w">        </span><span class="n">HikariConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HikariConfig</span><span class="p">();</span>
+</span><span id="__span-9-51"><a id="__codelineno-9-51" name="__codelineno-9-51" href="#__codelineno-9-51"></a><span class="w">        </span><span class="n">config</span><span class="p">.</span><span class="na">setPoolName</span><span class="p">(</span><span class="n">poolName</span><span class="p">);</span>
+</span><span id="__span-9-52"><a id="__codelineno-9-52" name="__codelineno-9-52" href="#__codelineno-9-52"></a><span class="w">        </span><span class="n">config</span><span class="p">.</span><span class="na">setDriverClassName</span><span class="p">(</span><span class="n">property</span><span class="p">.</span><span class="na">getDriverClassName</span><span class="p">());</span>
+</span><span id="__span-9-53"><a id="__codelineno-9-53" name="__codelineno-9-53" href="#__codelineno-9-53"></a><span class="w">        </span><span class="n">config</span><span class="p">.</span><span class="na">setJdbcUrl</span><span class="p">(</span><span class="n">property</span><span class="p">.</span><span class="na">getJdbcUrl</span><span class="p">());</span>
+</span><span id="__span-9-54"><a id="__codelineno-9-54" name="__codelineno-9-54" href="#__codelineno-9-54"></a><span class="w">        </span><span class="n">config</span><span class="p">.</span><span class="na">setUsername</span><span class="p">(</span><span class="n">property</span><span class="p">.</span><span class="na">getUsername</span><span class="p">());</span>
+</span><span id="__span-9-55"><a id="__codelineno-9-55" name="__codelineno-9-55" href="#__codelineno-9-55"></a><span class="w">        </span><span class="n">config</span><span class="p">.</span><span class="na">setPassword</span><span class="p">(</span><span class="n">property</span><span class="p">.</span><span class="na">getPassword</span><span class="p">());</span>
+</span><span id="__span-9-56"><a id="__codelineno-9-56" name="__codelineno-9-56" href="#__codelineno-9-56"></a><span class="w">        </span><span class="n">config</span><span class="p">.</span><span class="na">setMaximumPoolSize</span><span class="p">(</span><span class="n">property</span><span class="p">.</span><span class="na">getMaximumPoolSize</span><span class="p">());</span>
+</span><span id="__span-9-57"><a id="__codelineno-9-57" name="__codelineno-9-57" href="#__codelineno-9-57"></a><span class="w">        </span><span class="n">config</span><span class="p">.</span><span class="na">setMinimumIdle</span><span class="p">(</span><span class="n">property</span><span class="p">.</span><span class="na">getMinimumIdle</span><span class="p">());</span>
+</span><span id="__span-9-58"><a id="__codelineno-9-58" name="__codelineno-9-58" href="#__codelineno-9-58"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HikariDataSource</span><span class="p">(</span><span class="n">config</span><span class="p">);</span>
+</span><span id="__span-9-59"><a id="__codelineno-9-59" name="__codelineno-9-59" href="#__codelineno-9-59"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-9-60"><a id="__codelineno-9-60" name="__codelineno-9-60" href="#__codelineno-9-60"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">왜 @Configuration을 @AutoConfiguration으로 바꾸는가</p>
+<ul>
+<li><strong><code>@Configuration</code></strong>은 Spring 설정 클래스를 선언한다. 기존 단일 프로젝트에서는 메인 클래스의 컴포넌트 스캔이 이 설정을 찾았다. <code>@Import</code>로 명시적으로 가져오는 방법도 있다.</li>
+<li><strong><code>@AutoConfiguration</code></strong>도 Spring 설정 클래스를 선언한다. 분리 후 Framework 설정은 Runtime의 기본 스캔 범위 밖에 있으므로, Spring Boot가 라이브러리의 <code>AutoConfiguration.imports</code>에서 이 설정을 찾아 적용하도록 등록한다.</li>
+</ul>
+<p><a href="https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html">Spring Boot 자동 구성 등록</a></p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">before로 어떤 설정을 앞에 두는가</p>
+<p><code>before</code>는 이 클래스의 Bean 정의를 아래 두 Spring Boot 기본 구성보다 먼저 등록하도록 지정한다.</p>
+<ul>
+<li><strong><code>DataSourceAutoConfiguration</code></strong>은 조건이 맞고 기존 DataSource가 없을 때 기본 DataSource를 구성한다. 예를 들어 <code>frameworkDataSource</code>와 <code>businessDataSource</code>가 먼저 등록되어 있으면 기본 풀 생성을 건너뛴다.</li>
+<li><strong><code>DataSourceTransactionManagerAutoConfiguration</code></strong>은 사용할 DataSource가 정해져 있고 기존 트랜잭션 관리자가 없을 때 기본 JDBC 관리자를 구성한다. 이 가이드에서는 두 관리자가 먼저 등록되어 기본 관리자 생성을 건너뛴다.</li>
+</ul>
+<p>여기서 지정하는 것은 Bean 정의 등록 순서다. 실제 DB 연결 시점은 각 풀의 초기화 과정에서 결정된다.</p>
+</div>
+<h3 id="33-spring-boot">3.3 Spring Boot 자동 구성 목록에 등록<a class="headerlink" href="#33-spring-boot" title="Permanent link">&para;</a></h3>
+<p><strong>목적</strong> — Starter를 의존하는 Runtime이 기동할 때 Framework의 <code>MicroServerDataSourceConfig</code>를 찾도록 등록한다. 이 설정이 적용되면 Spring Boot는 2절에서 연결한 YAML 값을 사용해 3.2절의 <strong>DataSource 두 개와 JDBC 트랜잭션 관리자 두 개</strong>를 구성한다.</p>
+<ol>
+<li>
+<p><strong>폴더 만들기</strong> — DataSource 모듈의 <code>src/main/resources</code> 아래에 <code>META-INF/spring</code> 폴더를 만든다.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>workspace/microserver-framework/microserver-framework-datasource/
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>└── src/main/resources/
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    └── META-INF/spring/
+</span></code></pre></div>
+</li>
+<li>
+<p><strong>등록 파일 만들기</strong> — 위 <code>spring</code> 폴더 안에 아래 이름으로 파일을 만든다. 파일이 이미 있으면 열어서 기존 항목을 유지한다.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>org.springframework.boot.autoconfigure.AutoConfiguration.imports
+</span></code></pre></div>
+</li>
+<li>
+<p><strong>설정 클래스 등록하기</strong> — 파일에 패키지를 포함한 클래스 이름을 한 줄로 추가하고 저장한다.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>io.github.microserverlab.microserver.framework.datasource.MicroServerDataSourceConfig
+</span></code></pre></div>
+</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">파일명은 Spring Boot가 목록을 찾는 규약</p>
+<p>Spring Boot는 클래스패스에서 아래 경로를 그대로 찾는다.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+</span></code></pre></div>
+<ul>
+<li><strong>파일명</strong> — <code>org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> 전체가 파일 하나의 이름이다. 앞부분은 <code>@AutoConfiguration</code> 애너테이션의 전체 이름이고, <code>.imports</code>는 후보 목록에 사용하는 접미사다. 폴더는 <code>META-INF/spring/</code>까지이며, 파일명 안의 점은 그대로 둔다.</li>
+<li><strong>파일 내용</strong> — 위에서 추가한 <code>MicroServerDataSourceConfig</code>의 전체 클래스 이름은 Spring Boot가 불러올 자동 구성 후보를 가리킨다.</li>
+<li><strong>VS Code에서 확인</strong> — 탐색기에서 파일명이 <code>…</code>로 줄어 보이면 파일에 마우스를 올려 전체 이름을 확인한다.</li>
+</ul>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Spring Boot 자동 구성 목록이란</p>
+<p><code>AutoConfiguration.imports</code>는 <strong>라이브러리가 제공하는 자동 구성 클래스의 후보 목록</strong>이다. 파일에는 클래스의 전체 이름을 한 줄에 하나씩 적는다.</p>
+<ol>
+<li>Framework를 빌드하면 이 목록이 DataSource 모듈의 JAR에 포함된다. 로컬 개발에서 모듈의 빌드 결과를 직접 사용할 때도 리소스가 클래스패스에 포함된다.</li>
+<li>Runtime이 Starter를 의존하면 DataSource 모듈이 실행 클래스패스에 들어온다. Runtime 기동 시 Spring Boot는 클래스패스에서 정해진 경로의 목록을 읽고, 제외 설정이나 적용 조건을 확인해 사용할 설정을 결정한다.</li>
+<li>이 클래스가 적용되면 클래스 안의 <code>@Bean</code> 메서드가 Bean 정의로 등록된다. 그래서 Runtime의 컴포넌트 스캔 범위 밖에 있는 Framework 설정도 적용된다.</li>
+</ol>
+<p><a href="https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html">Spring Boot 자동 구성 등록</a></p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">META-INF는 어떤 폴더인가</p>
+<p><code>META-INF</code>는 JAR에 메타데이터를 넣는 표준 디렉터리다. 예를 들어 <code>META-INF/MANIFEST.MF</code>에는 JAR의 매니페스트를 두고, Spring Boot는 <code>META-INF/spring/</code> 아래의 정해진 파일 이름으로 자동 구성 목록을 찾는다.</p>
+<p>Gradle은 <code>src/main/resources</code> 아래의 상대 경로를 유지해 리소스를 복사한다. 그래서 소스에서 <code>src/main/resources/META-INF/spring/</code>에 두면, 빌드 후 클래스패스 루트와 JAR 내부에서 <code>META-INF/spring/</code>으로 찾을 수 있다.</p>
+</div>
+<h3 id="34">3.4 완료 기준<a class="headerlink" href="#34" title="Permanent link">&para;</a></h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>파일 3개</strong> — DataSource 모듈에 <code>MicroServerDataSourceProperties.java</code>, <code>MicroServerDataSourceConfig.java</code>, <code>AutoConfiguration.imports</code>가 있다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>자동 구성 등록</strong> — <code>AutoConfiguration.imports</code>에 <code>MicroServerDataSourceConfig</code>의 전체 클래스 이름이 있다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>DB별 연결</strong> — <code>frameworkTransactionManager</code>는 <code>@Qualifier("frameworkDataSource")</code>, <code>businessTransactionManager</code>는 <code>@Qualifier("businessDataSource")</code>를 사용한다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>모듈 빌드</strong> — Framework 루트에서 아래 명령을 실행해 <code>BUILD SUCCESSFUL</code>을 확인한다.</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>./gradlew<span class="w"> </span>:microserver-framework-datasource:classes
+</span></code></pre></div>
+<p>Windows PowerShell</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="p">.\</span><span class="n">gradlew</span><span class="p">.</span><span class="n">bat</span> <span class="p">:</span><span class="n">microserver-framework-datasource</span><span class="p">:</span><span class="n">classes</span>
+</span></code></pre></div>
+<p>4~5절을 적용한 뒤 <a href="#6">6절의 기동·조회 확인</a>을 진행한다.</p>
+<div class="admonition note">
+<p class="admonition-title">서비스에서 트랜잭션 관리자를 선택하는 시점</p>
+<p>3절에서는 두 관리자를 Bean으로 등록하는 작업까지 한다. 서비스 코드에 <code>@Transactional</code>을 붙이는 시점은 4절의 Framework 서비스 또는 5절의 Business 서비스를 연결할 때다.</p>
+<ul>
+<li><strong>Framework DB를 조회하는 서비스 메서드</strong>에는 <code>@Transactional(transactionManager = "frameworkTransactionManager", readOnly = true)</code>를 사용한다.</li>
+<li><strong>Business DB를 조회하는 서비스 메서드</strong>에는 <code>@Transactional(transactionManager = "businessTransactionManager", readOnly = true)</code>를 사용한다. Business 관리자는 <code>@Primary</code>이지만, 예제에서는 담당 DB가 코드에서 보이도록 이름을 적는다.</li>
+</ul>
+<p>매퍼가 접근할 DB는 <code>@MapperScan</code>으로 연결한 세션이 결정한다. 서비스에서는 그 세션과 같은 DataSource를 사용하는 관리자를 지정한다. <a href="../../01_datasource/datasource_bean_setup/">DataSource Bean 구현</a></p>
+</div>
+<h2 id="4-mybatis-framework">4. MyBatis 세션과 Framework 매퍼 구성<a class="headerlink" href="#4-mybatis-framework" title="Permanent link">&para;</a></h2>
+<p><strong>목적</strong> — 3절에서 만든 두 DataSource에 각각 MyBatis 실행 경로를 연결한다. DB별로 <code>SqlSessionFactory</code>가 담당 SQL XML을 읽고, <code>SqlSessionTemplate</code>이 그 Factory를 사용해 매퍼 호출을 처리한다. 이 절에서는 Framework 매퍼를 Framework DB에 연결하고, 5절의 Runtime 업무 매퍼가 사용할 Business 세션도 준비한다.</p>
+<h3 id="41">4.1 설정 클래스와 매퍼 파일 복사<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<p><code>workspace/microserver/src/main/</code>에서 아래 파일을 찾아 <code>workspace/microserver-framework/microserver-framework-mybatis/src/main/</code>에 <strong>같은 상대 경로</strong>로 복사한다. 목적지 폴더가 없으면 만든다. Java 파일의 <code>package</code> 선언은 유지한다.</p>
+<table>
+<thead>
+<tr>
+<th><code>src/main/</code> 아래 상대 경로</th>
+<th>복사하는 이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>java/io/github/microserverlab/microserver/framework/mybatis/MicroServerMyBatisConfig.java</code></td>
+<td>두 DB용 Factory와 Template을 만드는 기존 구성을 재사용한다.</td>
+</tr>
+<tr>
+<td><code>java/io/github/microserverlab/microserver/framework/mybatis/mapper/FrameworkLabelMapper.java</code></td>
+<td>Framework DB에 조회를 요청할 매퍼 인터페이스를 둔다.</td>
+</tr>
+<tr>
+<td><code>resources/mybatis/mybatis-config.xml</code></td>
+<td>두 Factory가 함께 읽는 공통 MyBatis 설정을 제공한다.</td>
+</tr>
+<tr>
+<td><code>resources/mybatis/mapper/framework/FrameworkLabelMapper.xml</code></td>
+<td>Framework 매퍼가 실행할 SQL을 제공한다.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42">4.2 설정 클래스 수정 및 세션 연결 확인<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<p>복사한 <code>MicroServerMyBatisConfig.java</code>를 열고 다음 순서로 수정한다.</p>
+<ol>
+<li>
+<p><strong>설정 클래스 선언 교체</strong> — 기존 <code>@Configuration(proxyBeanMethods = false)</code>와 해당 import를 제거한다. 아래 import 두 개를 추가하고 기존 <code>@MapperScan</code> 위에 <code>@AutoConfiguration</code>을 적용한다.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.framework.datasource.MicroServerDataSourceConfig</span><span class="p">;</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.autoconfigure.AutoConfiguration</span><span class="p">;</span>
+</span></code></pre></div>
+<p><strong>클래스 선언부의 수정 후 예시</strong></p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nd">@AutoConfiguration</span><span class="p">(</span><span class="n">after</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MicroServerDataSourceConfig</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="nd">@MapperScan</span><span class="p">(</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">    </span><span class="n">basePackages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;io.github.microserverlab.microserver.framework.mybatis.mapper&quot;</span><span class="p">,</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">    </span><span class="n">sqlSessionTemplateRef</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;frameworkSqlSessionTemplate&quot;</span><span class="p">)</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MicroServerMyBatisConfig</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">    </span><span class="c1">// 복사한 클래스의 기존 Bean 메서드와 createFactory 메서드를 그대로 둔다.</span>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="p">}</span>
+</span></code></pre></div>
+</li>
+<li>
+<p><strong>DB별 Bean 연결 확인</strong> — 아래 순서로 연결되어 있는지 Factory와 Template 메서드의 <code>@Qualifier</code>를 확인한다.</p>
+<table>
+<thead>
+<tr>
+<th>DB</th>
+<th>Factory에 주입하는 DataSource</th>
+<th>Template에 주입하는 Factory</th>
+<th>매퍼가 사용하는 Template</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Framework</td>
+<td><code>frameworkDataSource</code></td>
+<td><code>frameworkSqlSessionFactory</code></td>
+<td><code>frameworkSqlSessionTemplate</code></td>
+</tr>
+<tr>
+<td>Business</td>
+<td><code>businessDataSource</code></td>
+<td><code>businessSqlSessionFactory</code></td>
+<td><code>businessSqlSessionTemplate</code></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>XML 경로 연결 확인</strong> — 두 Factory 메서드는 <code>microserver.mybatis.config-location</code>을 공유한다. Framework Factory는 <code>microserver.mybatis.framework.mapper-locations</code>, Business Factory는 <code>microserver.mybatis.business.mapper-locations</code>를 읽는지 확인한다.</p>
+</li>
+<li><strong>XML 로딩 코드 유지</strong> — <code>createFactory</code>에 있는 XML 존재 검사, <code>SpringBootVFS</code>, <code>setConfigLocation</code>, <code>setMapperLocations</code> 호출을 그대로 둔다. Framework XML의 <code>namespace</code>는 <code>FrameworkLabelMapper</code>의 전체 클래스 이름, <code>select</code>의 <code>id</code>는 <code>findDisplayName</code>인지 확인한다.</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">DataSource 구성 다음에 MyBatis 구성을 처리하는 이유</p>
+<p><code>after = MicroServerDataSourceConfig.class</code>는 DataSource 자동 구성의 Bean 정의를 먼저 처리하도록 지정한다. MyBatis Factory는 <code>@Qualifier</code>로 자기 DB의 DataSource Bean을 주입받는다. <code>@MapperScan</code>의 <code>sqlSessionTemplateRef</code>는 매퍼가 사용할 Template을 정한다.</p>
+<p><a href="../../01_datasource/mybatis_session_mapper_setup/">기존 MyBatis 세션·매퍼·서비스 구현</a></p>
+</div>
+<h3 id="43-mybatis">4.3 MyBatis 자동 구성 목록에 등록<a class="headerlink" href="#43-mybatis" title="Permanent link">&para;</a></h3>
+<p>MyBatis 모듈의 아래 경로에 파일을 만든다. 파일이 이미 있으면 기존 항목을 유지하고 클래스 이름을 한 줄 추가한다.</p>
+<p><strong>파일 경로</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>workspace/microserver-framework/microserver-framework-mybatis/src/main/resources/
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>└── META-INF/spring/
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    └── org.springframework.boot.autoconfigure.AutoConfiguration.imports
+</span></code></pre></div>
+<p><strong>파일에 넣을 내용</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>io.github.microserverlab.microserver.framework.mybatis.MicroServerMyBatisConfig
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Framework 서비스까지 연결하는 경우</p>
+<p>6.4절의 통합 테스트에서 <code>FrameworkLabelService</code>를 사용하려면 기존 Java 파일을 4.1과 같은 방식으로 MyBatis 모듈의 <code>framework/mybatis/service/</code> 패키지 경로에 복사한다. <code>MicroServerMyBatisConfig</code>에 <code>@Import(FrameworkLabelService.class)</code>를 추가하고 <code>org.springframework.context.annotation.Import</code>와 서비스 클래스를 import한다. 서비스의 조회 메서드가 지정한 <code>frameworkTransactionManager</code>를 유지한다.</p>
+</div>
+<h3 id="44">4.4 완료 기준<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Framework 파일 배치</strong> — 설정 클래스와 매퍼 인터페이스, 공통 XML과 Framework SQL XML이 MyBatis 모듈에 있다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>두 세션 연결</strong> — 두 Factory가 각각 담당 DataSource와 XML 패턴을 사용하고, Framework 매퍼 스캔은 <code>frameworkSqlSessionTemplate</code>을 참조한다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>자동 구성 등록</strong> — MyBatis 모듈의 <code>AutoConfiguration.imports</code>에 <code>MicroServerMyBatisConfig</code>의 전체 이름이 있다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>모듈 빌드</strong> — Framework 루트에서 아래 명령을 실행해 <code>BUILD SUCCESSFUL</code>을 확인한다.</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>./gradlew<span class="w"> </span>:microserver-framework-mybatis:classes
+</span></code></pre></div>
+<p>Windows PowerShell</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="p">.\</span><span class="n">gradlew</span><span class="p">.</span><span class="n">bat</span> <span class="p">:</span><span class="n">microserver-framework-mybatis</span><span class="p">:</span><span class="n">classes</span>
+</span></code></pre></div>
+<p>이어서 5절에서 Business 매퍼와 SQL XML을 배치한다. 기존 Factory는 DB별 매퍼 XML을 찾지 못하면 기동에 실패하므로, Runtime 기동과 조회는 5절까지 적용한 뒤 <a href="#6">6절</a>에서 확인한다.</p>
+<h2 id="5-runtime-sql">5. Runtime 업무 매퍼와 SQL 배치<a class="headerlink" href="#5-runtime-sql" title="Permanent link">&para;</a></h2>
+<p><strong>목적</strong> — 업무 조회 규칙과 SQL을 Runtime에서 관리하고, 4절에서 만든 Business 세션을 통해 <strong>Business DB에서 실행</strong>한다. 업무마다 달라지는 조회는 Runtime에서 수정할 수 있고, 커넥션 풀과 MyBatis 세션은 Framework가 공통으로 제공한다.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>BusinessLabelService → BusinessLabelMapper → businessSqlSessionTemplate
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>    → businessSqlSessionFactory → businessDataSource → Business DB
+</span></code></pre></div>
+<h3 id="51-4">5.1 업무 파일 4개 복사<a class="headerlink" href="#51-4" title="Permanent link">&para;</a></h3>
+<p>Java 파일은 아래 원본 폴더에서 Runtime 목적지 폴더로 복사한다. <code>mapper/</code>와 <code>service/</code> 하위 폴더 구조를 유지한다.</p>
+<p><strong>Java 원본 폴더</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>workspace/microserver/src/main/java/io/github/microserverlab/microserver/business/mybatis/
+</span></code></pre></div>
+<p><strong>Java 목적지 폴더와 파일</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>workspace/microserver-runtime/src/main/java/io/github/microserverlab/microserver/runtime/business/mybatis/
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>├── BusinessMapperConfig.java
+</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>├── mapper/BusinessLabelMapper.java
+</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>└── service/BusinessLabelService.java
+</span></code></pre></div>
+<p><strong>SQL XML 복사</strong></p>
+<ol>
+<li>
+<p><strong>원본</strong> — 기존 <code>microserver</code>에서 <code>BusinesskLabelMapper.xml</code>을 찾는다.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>workspace/microserver/
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>└── src/main/resources/mybatis/mapper/business/
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>    └── BusinesskLabelMapper.xml
+</span></code></pre></div>
+</li>
+<li>
+<p><strong>목적지</strong> — Runtime의 아래 폴더에 복사하고, 복사본을 <code>BusinessLabelMapper.xml</code>로 저장한다.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>workspace/microserver-runtime/
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>└── src/main/resources/mybatis/mapper/business/
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>    └── BusinessLabelMapper.xml
+</span></code></pre></div>
+</li>
+</ol>
+<h3 id="52-java-business">5.2 Java 패키지를 바꾸고 Business 세션에 연결<a class="headerlink" href="#52-java-business" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong><code>mapper/BusinessLabelMapper.java</code></strong> — 아래 패키지로 변경한다. 기존 <code>findDisplayName</code> 메서드와 <code>@Param("code")</code>를 유지한다.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="kn">package</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.runtime.business.mybatis.mapper</span><span class="p">;</span>
+</span></code></pre></div>
+</li>
+<li>
+<p><strong><code>BusinessMapperConfig.java</code></strong> — 파일의 패키지를 <code>io.github.microserverlab.microserver.runtime.business.mybatis</code>로 바꾸고, 기존 <code>@Configuration</code>을 유지한다. <code>@MapperScan</code>을 아래와 같이 변경해 업무 매퍼를 Business 세션에 연결한다.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="nd">@MapperScan</span><span class="p">(</span>
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="w">    </span><span class="n">basePackages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;io.github.microserverlab.microserver.runtime.business.mybatis.mapper&quot;</span><span class="p">,</span>
+</span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">    </span><span class="n">sqlSessionTemplateRef</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;businessSqlSessionTemplate&quot;</span><span class="p">)</span>
+</span></code></pre></div>
+</li>
+<li>
+<p><strong><code>service/BusinessLabelService.java</code></strong> — 패키지와 매퍼 import를 아래처럼 바꾼다. 기존 <code>@Service</code>와 조회 메서드의 <code>@Transactional(transactionManager = "businessTransactionManager", readOnly = true)</code>를 유지한다.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="kn">package</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.runtime.business.mybatis.service</span><span class="p">;</span>
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.runtime.business.mybatis.mapper.BusinessLabelMapper</span><span class="p">;</span>
+</span></code></pre></div>
+</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">업무 설정과 트랜잭션 관리자</p>
+<p><code>BusinessMapperConfig</code>는 Runtime 메인 클래스의 기본 컴포넌트 스캔 범위 안에 있어 <code>@Configuration</code>으로 발견된다. <code>@MapperScan</code>은 매퍼를 등록하면서 Business Template을 지정한다. 서비스의 <code>@Transactional</code>은 같은 <code>businessDataSource</code>를 사용하는 관리자를 지정한다.</p>
+</div>
+<h3 id="53-sql-xml">5.3 SQL XML을 새 매퍼 이름에 연결<a class="headerlink" href="#53-sql-xml" title="Permanent link">&para;</a></h3>
+<p>Runtime에 복사한 <code>src/main/resources/mybatis/mapper/business/BusinessLabelMapper.xml</code>을 열고 <code>&lt;mapper&gt;</code>의 <code>namespace</code>를 아래처럼 바꾼다. 기존 SQL과 <code>id="findDisplayName"</code>은 유지한다.</p>
+<div class="language-xml highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="nt">&lt;mapper</span><span class="w"> </span><span class="na">namespace=</span><span class="s">&quot;io.github.microserverlab.microserver.runtime.business.mybatis.mapper.BusinessLabelMapper&quot;</span><span class="nt">&gt;</span>
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">매퍼와 SQL을 연결하는 두 가지 설정</p>
+<ul>
+<li><code>@MapperScan</code>은 <strong>Java 인터페이스</strong>를 찾아 사용할 Template을 연결한다.</li>
+<li>외부 MyBatis YAML의 Business <code>mapper-locations</code>는 <strong>SQL XML</strong>을 찾아 Business Factory에 등록한다. XML의 <code>namespace</code>와 <code>id</code>를 맞춰야 <code>BusinessLabelMapper.findDisplayName()</code>에서 해당 SQL을 찾는다.</li>
+</ul>
+<p><a href="https://mybatis.org/spring/mappers.html">MyBatis-Spring 매퍼 등록</a></p>
+</div>
+<h3 id="54">5.4 완료 기준<a class="headerlink" href="#54" title="Permanent link">&para;</a></h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>파일 배치</strong> — Runtime에 업무 Java 파일 3개와 <code>BusinessLabelMapper.xml</code>이 있다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Java 연결</strong> — <code>@MapperScan</code>이 Runtime의 업무 매퍼 패키지를 검색하고 <code>businessSqlSessionTemplate</code>을 사용한다. 서비스는 <code>businessTransactionManager</code>를 지정한다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>SQL 연결</strong> — XML의 <code>namespace</code>가 업무 매퍼의 전체 클래스 이름과 일치하고, <code>select</code>의 <code>id</code>가 <code>findDisplayName</code>이다.</li>
+</ul>
+<p>이어서 <a href="#6">6절</a>에서 Runtime을 기동하고, 통합 테스트에서 업무 매퍼의 조회 결과가 <code>Business DB</code>인지 확인한다.</p>
+<h2 id="6">6. 빌드와 기동 확인<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p><strong>목적</strong> — Runtime이 로컬 Framework 구현과 리소스를 가져오고, 두 DB 연결과 SQL 등록이 정상적으로 초기화되는지 확인한다.</p>
+<h3 id="61-gradle">6.1 Gradle 빌드와 로컬 의존성 확인<a class="headerlink" href="#61-gradle" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>Framework 빌드</strong> — <code>workspace/microserver-framework</code>에서 실행한다. 마지막에 <code>BUILD SUCCESSFUL</code>이 표시되는지 확인한다.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>./gradlew<span class="w"> </span>build
+</span></code></pre></div>
+<p>Windows PowerShell에서는 <code>.\gradlew.bat build</code>를 실행한다.</p>
+</li>
+<li>
+<p><strong>Runtime 의존성 확인</strong> — <code>workspace/microserver-runtime</code>으로 이동해 아래 명령을 실행한다. 출력에서 Starter가 로컬 Framework의 Starter 프로젝트로 치환됐는지 확인한다.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>./gradlew<span class="w"> </span>dependencyInsight<span class="w"> </span>--dependency<span class="w"> </span>microserver-framework-starter<span class="w"> </span>--configuration<span class="w"> </span>runtimeClasspath
+</span></code></pre></div>
+<p>Windows PowerShell에서는 <code>./gradlew</code> 대신 <code>.\gradlew.bat</code>를 사용한다. 로컬 프로젝트로 치환되지 않으면 Runtime 루트의 <code>gradle.properties</code>에 <code>useLocalFramework=true</code>가 있는지 확인한다.</p>
+</li>
+</ol>
+<h3 id="62-gradle-runtime">6.2 Gradle로 Runtime 실행<a class="headerlink" href="#62-gradle-runtime" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>Runtime 루트에서 실행</strong> — <code>workspace/microserver-runtime</code>에서 아래 명령으로 <code>local</code> 프로파일과 외부 리소스 경로를 전달한다.</p>
+<p><strong>macOS</strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="nv">resource_dir</span><span class="o">=</span><span class="s2">&quot;</span><span class="k">$(</span><span class="nb">cd</span><span class="w"> </span>../microserver_resource<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">pwd</span><span class="k">)</span><span class="s2">&quot;</span>
+</span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>./gradlew<span class="w"> </span>bootRun<span class="w"> </span>--args<span class="o">=</span><span class="s2">&quot;--spring.profiles.active=local --microserver.resource-dir=\&quot;</span><span class="nv">$resource_dir</span><span class="s2">\&quot;&quot;</span>
+</span></code></pre></div>
+<p><strong>Windows PowerShell</strong></p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="nv">$resourceDir</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Resolve-Path</span> <span class="p">..\</span><span class="n">microserver_resource</span><span class="p">).</span><span class="n">Path</span> <span class="o">-replace</span> <span class="s1">&#39;\\&#39;</span><span class="p">,</span> <span class="s1">&#39;/&#39;</span>
+</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="nv">$runtimeArgs</span> <span class="p">=</span> <span class="s1">&#39;--spring.profiles.active=local --microserver.resource-dir=&quot;&#39;</span> <span class="p">+</span> <span class="nv">$resourceDir</span> <span class="p">+</span> <span class="s1">&#39;&quot;&#39;</span>
+</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="p">.\</span><span class="n">gradlew</span><span class="p">.</span><span class="n">bat</span> <span class="n">bootRun</span> <span class="p">-</span><span class="n">-args</span><span class="p">=</span><span class="nv">$runtimeArgs</span>
+</span></code></pre></div>
+</li>
+<li>
+<p><strong>같은 터미널에서 확인</strong> — 이번 실행 로그에서 <code>local</code> 활성화, Framework·Business 두 풀의 시작 완료, Runtime의 기동 완료를 확인한다. 비교할 로그는 <a href="#631">기동 완료 기준</a>에 있다.</p>
+</li>
+<li><strong>종료</strong> — 명령을 실행한 터미널에서 <code>Ctrl+C</code>를 누르고 프롬프트가 돌아오면 6.3절을 진행한다.</li>
+</ol>
+<h3 id="63-vs-code-runtime">6.3 VS Code에서 Runtime 실행<a class="headerlink" href="#63-vs-code-runtime" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>프로젝트 불러오기</strong> — MicroServer VS Code에서 두 프로젝트가 들어 있는 <code>workspace</code>를 연다. 의존성을 추가한 뒤 아직 반영하지 않았다면 명령 팔레트에서 <strong>Java: Reload Projects</strong>를 실행한다.</li>
+<li><strong>실행 구성 선택</strong> — <strong>Run and Debug → Microserver Runtime (local)</strong> 을 선택하고 <code>F5</code>를 누른다. 이 구성은 <code>launch.json</code>의 <code>vmArgs</code>로 <code>local</code> 프로파일과 외부 리소스 경로를 전달한다. <a href="../multi_project_setup/#72-launchjson">VS Code 실행 구성</a></li>
+<li><strong>VS Code 하단 Terminal에서 확인</strong> — 이번 디버그 실행이 출력한 로그에서 아래 네 메시지를 확인한다. Gradle 실행에서도 같은 기준을 사용한다.</li>
+<li><strong>종료</strong> — 디버그 도구 모음의 <strong>Stop</strong> 버튼을 누른다.</li>
+</ol>
+<h4 id="631">6.3.1 기동 완료 기준<a class="headerlink" href="#631" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>로그에서 찾을 메시지</th>
+<th>확인되는 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>The following 1 profile is active: "local"</code></td>
+<td><code>local</code> 프로파일 활성화</td>
+</tr>
+<tr>
+<td><code>microserver-framework-pool - Start completed.</code></td>
+<td>Framework DB 커넥션 풀 초기화</td>
+</tr>
+<tr>
+<td><code>microserver-business-pool - Start completed.</code></td>
+<td>Business DB 커넥션 풀 초기화</td>
+</tr>
+<tr>
+<td><code>Started MicroserverRuntimeApplication</code></td>
+<td>Runtime 기동 완료</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64">6.4 통합 테스트로 매퍼 조회 확인<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
+<ol>
+<li>기존 <code>microserver/src/test/resources/sql/</code>의 <code>framework-mapper-fixture.sql</code>과 <code>business-mapper-fixture.sql</code>을 Runtime의 <code>src/test/resources/sql/</code>에 복사한다.</li>
+<li>기존 <code>MyBatisMapperIntegrationTest</code>를 Runtime의 <code>src/test/java</code> 아래 <code>io.github.microserverlab.microserver.runtime.mybatis</code> 패키지에 복사한다. Business 매퍼·서비스 import를 5절의 패키지로 바꾸고, 테스트가 주입받는 <code>FrameworkLabelService</code>는 4절 팁에 따라 등록한다.</li>
+<li>VS Code에서 테스트 파일을 열고 클래스 위의 <strong>Run Tests</strong>를 누른다. 앞 가이드 7.3의 <code>microserver-runtime-local</code> 테스트 설정이 선택되어 있어야 한다. <a href="../multi_project_setup/#73">VS Code 테스트 설정</a></li>
+<li>왼쪽 <strong>Testing</strong> 패널에서 아래 두 테스트가 통과했는지 확인한다.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>테스트 메서드</th>
+<th>기대 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>queriesEachDatabaseThroughItsServiceAndMapper</code></td>
+<td>같은 키 <code>sample</code>을 조회해 Framework는 <code>Framework DB</code>, Business는 <code>Business DB</code>를 반환한다.</td>
+</tr>
+<tr>
+<td><code>registersOnlyTheStatementsOwnedByEachFactory</code></td>
+<td>두 Factory 모두 담당 매퍼의 SQL만 등록한다.</td>
+</tr>
+</tbody>
+</table>
+<p>이 테스트는 각 H2 DB에 fixture를 넣은 뒤 서비스를 호출한다. 테스트 결과는 Testing 패널에서 확인한다. <a href="../../01_datasource/mybatis_integration_verification/">기존 통합 테스트와 fixture 예제</a></p>
+<table>
+<thead>
+<tr>
+<th>증상</th>
+<th>확인할 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>driver-class-name</code>의 드라이버를 찾을 수 없음</td>
+<td>외부 YAML의 드라이버 이름과 Runtime의 <code>runtimeOnly</code> 의존성</td>
+</tr>
+<tr>
+<td><code>MyBatis 설정 XML을 찾을 수 없습니다</code></td>
+<td>MyBatis 모듈의 <code>src/main/resources/mybatis/mybatis-config.xml</code>과 외부 YAML의 <code>config-location</code></td>
+</tr>
+<tr>
+<td><code>매퍼 XML을 찾을 수 없습니다</code></td>
+<td>Framework·Runtime 각각의 <code>src/main/resources</code> 경로와 외부 YAML의 DB별 <code>mapper-locations</code></td>
+</tr>
+<tr>
+<td><code>Invalid bound statement</code></td>
+<td>XML의 <code>namespace</code>·<code>id</code>, 매퍼의 Template, 해당 Factory의 XML 검색 패턴</td>
+</tr>
+<tr>
+<td><code>mapper_label</code> 테이블이 없음</td>
+<td>테스트 fixture를 담당 DataSource에 실행했는지 확인. <code>spring.sql.init.mode: never</code>에서는 기동 시 테스트 테이블을 만들지 않는다.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">기동 확인과 SQL 검증</p>
+<p>기동 로그는 Spring 컨텍스트 초기화 결과를 보여준다. 실제 SQL이 올바른 DB에서 실행되는지는 fixture를 넣고 매퍼를 호출해 검증한다. 테스트 프로파일 전달과 패키징·실행 검증은 후속 가이드에서 이어간다.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  맨위로
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.top", "navigation.prune", "content.code.copy", "content.code.annotate", "content.tabs.link", "search.highlight", "search.share"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../assets/js/toc-toggle.js"></script>
+      
+    
+  </body>
+</html>
