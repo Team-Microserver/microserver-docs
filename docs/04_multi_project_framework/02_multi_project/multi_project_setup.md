@@ -647,6 +647,7 @@ VS Code에서 두 신규 프로젝트의 상위 폴더인 `workspace`를 연다.
       "mainClass": "io.github.microserverlab.microserver.runtime.MicroserverRuntimeApplication",
       "projectName": "microserver-runtime",
       "cwd": "${workspaceFolder}/microserver-runtime",
+      "console": "integratedTerminal",
       "vmArgs": [
         "-Dspring.profiles.active=local",
         "-Dmicroserver.resource-dir=${workspaceFolder}/microserver_resource"
@@ -736,15 +737,27 @@ resource_dir="$(cd ../microserver_resource && pwd)"
 
 `bootRun --args`는 실행할 애플리케이션의 인수를 지정한다. Gradle에 전달한 임의의 `-D` 시스템 속성이 애플리케이션 JVM에 자동 전달된다고 가정하지 않고, 위 명령처럼 애플리케이션 인수를 명시한다.
 
-로그에서 `local` 프로파일 활성화와 `Started MicroserverRuntimeApplication`을 확인한다. 아직 Controller가 없으므로 브라우저에서 루트 URL을 열었을 때 404가 표시될 수 있다. 이번 단계에서는 기동 로그로 확인하고, 확인이 끝나면 `Ctrl+C`로 종료한다.
+명령을 입력한 터미널에서 이번 실행의 Spring Boot 로그를 확인한다. 로그 앞의 시간과 PID를 제외하면 다음과 같은 메시지가 보인다.
+
+```text
+The following 1 profile is active: "local"
+Started MicroserverRuntimeApplication in ... seconds
+```
+
+첫 줄은 실제 활성 프로파일이 `local` 하나임을 보여주고, 두 번째 줄은 Runtime이 기동을 마쳤음을 보여준다. 두 줄을 모두 확인한 뒤 같은 터미널에서 `Ctrl+C`를 눌러 종료한다. 아직 Controller가 없으므로 브라우저에서 루트 URL을 열면 404가 표시될 수 있다.
 
 기존 애플리케이션이 8080 포트를 사용한다면 종료한 뒤 실행하거나, 위 실행 인수에 `--server.port=8081`을 추가한다. VS Code에서는 필요하면 launch 항목에 `"args": "--server.port=8081"`을 추가한다.
 
 ### 8.3 VS Code에서 실행
 
-터미널에서 실행한 애플리케이션을 종료한 뒤 Run and Debug에서 신규 Runtime 구성을 실행한다. 같은 `local` 프로파일로 기동하는지 확인하고, 확인 후 디버그 중지 버튼으로 종료한다.
+1. 8.2의 Gradle 실행을 `Ctrl+C`로 종료하고 터미널 프롬프트가 돌아왔는지 확인한다.
+2. VS Code의 **Run and Debug**에서 **Microserver Runtime (local)** 을 선택하고 실행 버튼을 누르거나 `F5`를 누른다.
+3. VS Code 하단 **Terminal** 패널에서 디버그 실행 직후 출력된 새 로그를 확인한다. 7.2의 `"console": "integratedTerminal"` 설정으로 여기에 로그가 표시된다. 8.2와 마찬가지로 활성 프로파일이 `local` 하나이고 `Started MicroserverRuntimeApplication`이 출력되면 확인을 마친다.
+4. 디버그 도구 모음의 **Stop** 버튼으로 종료한다.
 
-Gradle 실행과 VS Code 실행은 서로 다른 실행 경로이므로 두 경로를 각각 확인한다.
+> **팁**
+>
+> 두 실행에서 `local`을 전달하는 설정이 다르다. Gradle은 8.2의 `bootRun --args`로 애플리케이션에 `--spring.profiles.active=local`을 전달하고, VS Code는 7.2의 `launch.json`에 있는 `vmArgs`로 JVM에 `-Dspring.profiles.active=local`을 전달한다. 기본 프로파일이나 다른 프로파일이 표시되면 해당 실행의 설정을 확인하고, 그 경로에서 다시 실행해 새 로그를 확인한다. `local`이 표시돼도 `Started` 로그가 나오기 전에 종료되면 그 실행의 오류 로그를 확인한다.
 
 ## 9. 파일 관리와 완료 기준
 
@@ -795,8 +808,8 @@ Framework와 Runtime은 각각 독립된 Git 저장 단위로 관리하는 방�
 | Runtime 의존성 | Starter가 로컬 Framework 프로젝트로 치환됨 |
 | 컴파일 | Runtime의 `classes` 성공 |
 | 외부 설정 | 지정한 local 환경 YAML 2개를 읽고 기동 |
-| Gradle 실행 | Runtime 기동 완료 로그 확인 |
-| VS Code 실행 | 신규 Runtime 실행 설정으로 기동 |
+| Gradle 실행 | 명령을 실행한 터미널에서 `local` 활성화와 Runtime 기동 완료 로그 확인 |
+| VS Code 실행 | `Microserver Runtime (local)` 실행 후 VS Code 터미널의 새 로그에서 `local` 활성화와 Runtime 기동 완료 확인 |
 
 위 내용은 사용자가 실제로 실행할 때의 확인 기준이다. 이 가이드 작성 시 신규 실프로젝트를 생성·실행한 결과를 기록한 것은 아니다.
 
@@ -816,7 +829,7 @@ Framework와 Runtime은 각각 독립된 Git 저장 단위로 관리하는 방�
 
 ## 11. 다음 단계
 
-다음 **DataSource·MyBatis 공통 프로젝트 구성**에서는 기존 DataSource·트랜잭션·MyBatis 세션 구현을 대응하는 공통 프로젝트에 배치한다. Framework 자동 구성 등록, Runtime 업무 매퍼 등록, Mapper XML의 소유권과 클래스패스도 함께 정리한다.
+다음 [DataSource·MyBatis 공통 프로젝트 구성](framework_datasource_mybatis_setup.md)에서는 기존 DataSource·트랜잭션·MyBatis 세션 구현을 대응하는 공통 프로젝트에 배치한다. Framework 자동 구성 등록, Runtime 업무 매퍼 등록, Mapper XML의 소유권과 클래스패스도 함께 정리한다.
 
 이번에 만든 프로젝트 골격에 실제 공통 구현을 추가하여 Runtime에서 두 DB를 사용하는 구성으로 진행한다.
 
