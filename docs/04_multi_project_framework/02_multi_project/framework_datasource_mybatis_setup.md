@@ -577,10 +577,13 @@ Runtime에 복사한 `src/main/resources/mybatis/mapper/business/BusinessLabelMa
 
 ### 6.3 VS Code에서 Runtime 실행
 
-1. **프로젝트 불러오기** — MicroServer VS Code에서 두 프로젝트가 들어 있는 `workspace`를 연다. 의존성을 추가한 뒤 아직 반영하지 않았다면 명령 팔레트에서 **Java: Reload Projects**를 실행한다.
-2. **실행 구성 선택** — **Run and Debug → Microserver Runtime (local)** 을 선택하고 `F5`를 누른다. 이 구성은 `launch.json`의 `vmArgs`로 `local` 프로파일과 외부 리소스 경로를 전달한다. [VS Code 실행 구성](multi_project_setup.md#72-launchjson)
-3. **VS Code 하단 Terminal에서 확인** — 이번 디버그 실행이 출력한 로그에서 아래 네 메시지를 확인한다. Gradle 실행에서도 같은 기준을 사용한다.
-4. **종료** — 디버그 도구 모음의 **Stop** 버튼을 누른다.
+**목적** — Gradle 기동 확인을 마친 뒤 VS Code의 실행 구성으로도 `local` 프로파일과 두 DB 커넥션 풀이 정상적으로 초기화되는지 확인한다.
+
+1. **Gradle 실행 종료** — 6.2절의 `bootRun`이 실행 중이면 해당 터미널에서 `Ctrl+C`를 누른다. 프롬프트가 돌아오면 다음 단계로 이동한다.
+2. **워크스페이스 열기** — MicroServer VS Code에서 `microserver-framework`와 `microserver-runtime`이 들어 있는 상위 `workspace` 폴더를 연다.
+3. **Runtime 실행** — 왼쪽 **Run and Debug**를 열고, 상단 실행 구성 목록에서 **Microserver Runtime (local)** 을 선택한다. 초록색 실행 버튼을 누르거나 `F5`를 누른다.
+4. **새 기동 로그 확인** — 하단 **Terminal** 패널에서 방금 시작한 Runtime의 로그를 연다. 아래 표에서 `local` 활성화, Framework·Business 풀 각각의 시작 완료, Runtime 기동 완료를 모두 확인한다. 두 풀의 로그가 나오는 순서는 달라질 수 있다.
+5. **VS Code 실행 종료** — 확인이 끝나면 디버그 도구 모음의 **Stop** 버튼을 누른다.
 
 #### 6.3.1 기동 완료 기준
 
@@ -591,19 +594,246 @@ Runtime에 복사한 `src/main/resources/mybatis/mapper/business/BusinessLabelMa
 | `microserver-business-pool - Start completed.` | Business DB 커넥션 풀 초기화 |
 | `Started MicroserverRuntimeApplication` | Runtime 기동 완료 |
 
+!!! tip "Java: Reload Projects가 필요한 경우"
+    Gradle 의존성은 앞 단계에서 `build.gradle`에 이미 선언되어 있다. VS Code에 새 의존성이 반영되어 Java import 오류가 없다면 바로 실행하면 된다.
+
+    Gradle 빌드는 성공했는데 VS Code에서 `@Param` 같은 import 오류가 남아 있다면 명령 팔레트에서 **Java: Reload Projects**를 실행한다. 이 명령은 기존 Gradle 설정을 다시 읽어 VS Code가 사용하는 Java 클래스패스를 갱신한다.
+
+!!! note "실행 설정과 로그 위치"
+    `workspace/.vscode/launch.json`의 **Microserver Runtime (local)** 구성은 `vmArgs`로 `local` 프로파일과 외부 리소스 경로를 전달한다. `"console": "integratedTerminal"` 설정으로 기동 로그가 하단 Terminal에 표시된다. [VS Code 실행 구성](multi_project_setup.md#72-launchjson)
+
 ### 6.4 통합 테스트로 매퍼 조회 확인
 
-1. 기존 `microserver/src/test/resources/sql/`의 `framework-mapper-fixture.sql`과 `business-mapper-fixture.sql`을 Runtime의 `src/test/resources/sql/`에 복사한다.
-2. 기존 `MyBatisMapperIntegrationTest`를 Runtime의 `src/test/java` 아래 `io.github.microserverlab.microserver.runtime.mybatis` 패키지에 복사한다. Business 매퍼·서비스 import를 5절의 패키지로 바꾸고, 테스트가 주입받는 `FrameworkLabelService`는 4절 팁에 따라 등록한다.
-3. VS Code에서 테스트 파일을 열고 클래스 위의 **Run Tests**를 누른다. 앞 가이드 7.3의 `microserver-runtime-local` 테스트 설정이 선택되어 있어야 한다. [VS Code 테스트 설정](multi_project_setup.md#73)
-4. 왼쪽 **Testing** 패널에서 아래 두 테스트가 통과했는지 확인한다.
+**목적** — 같은 키 `sample`을 두 DB에서 조회해 Framework 매퍼와 Business 매퍼가 각각 담당 DB에서 SQL을 실행하는지 확인한다. 두 Factory가 담당 매퍼의 SQL만 등록했는지도 함께 검사한다.
+
+#### 테스트 준비와 코드 수정
+
+1. **테스트 데이터 복사** — `workspace/microserver/src/test/resources/sql/`에서 아래 두 파일을 `workspace/microserver-runtime/src/test/resources/sql/`로 복사한다. 각 파일은 담당 H2 DB에 `mapper_label` 테이블을 만들고, 같은 키에 서로 다른 값을 넣는다.
+
+    | 파일 | 담당 DB | `sample`의 값 |
+    | --- | --- | --- |
+    | `framework-mapper-fixture.sql` | Framework | `Framework DB` |
+    | `business-mapper-fixture.sql` | Business | `Business DB` |
+
+2. **Framework 서비스 복사 및 등록** — 이 테스트는 업무 서비스와 Framework 서비스를 각각 호출해 두 DB를 검증한다. Framework 쪽에서는 테스트의 `@Autowired FrameworkLabelService` 필드에 Spring이 서비스 Bean을 넣어 준다. 테스트가 서비스의 `findDisplayName("sample")`을 호출하면, 서비스는 `frameworkTransactionManager`가 관리하는 트랜잭션에서 `FrameworkLabelMapper`로 SQL을 실행한다.
+
+    **① 기존 프로젝트의 서비스 파일을 Framework 모듈에 복사한다.** 원본은 기존 `microserver`에 있고, 새 Runtime은 Starter를 통해 Framework 모듈의 클래스를 사용한다. 아래 목적지 폴더가 없으면 만든 뒤 파일을 복사한다.
+
+    **원본 파일**
+
+    ```text
+    workspace/microserver/src/main/java/io/github/microserverlab/microserver/framework/mybatis/service/FrameworkLabelService.java
+    ```
+
+    **복사할 목적지 파일**
+
+    ```text
+    workspace/microserver-framework/microserver-framework-mybatis/src/main/java/io/github/microserverlab/microserver/framework/mybatis/service/FrameworkLabelService.java
+    ```
+
+    파일을 담는 모듈이 바뀌어도 `src/main/java/` 아래 패키지 경로는 같으므로, 파일 첫 줄의 `package io.github.microserverlab.microserver.framework.mybatis.service;`는 유지한다. 테스트의 Framework 서비스 import도 이 패키지를 사용한다.
+
+    **복사한 서비스의 최종 코드**
+
+    ```java
+    package io.github.microserverlab.microserver.framework.mybatis.service;
+
+    import io.github.microserverlab.microserver.framework.mybatis.mapper.FrameworkLabelMapper;
+    import org.springframework.stereotype.Service;
+    import org.springframework.transaction.annotation.Transactional;
+
+    @Service
+    public class FrameworkLabelService {
+
+        private final FrameworkLabelMapper mapper;
+
+        public FrameworkLabelService(FrameworkLabelMapper mapper) {
+            this.mapper = mapper;
+        }
+
+        @Transactional(transactionManager = "frameworkTransactionManager", readOnly = true)
+        public String findDisplayName(String code) {
+            return mapper.findDisplayName(code);
+        }
+
+        public String findLabel(String code) {
+            return this.findDisplayName(code);
+        }
+    }
+    ```
+
+    **② 복사한 서비스를 Spring Bean으로 등록한다.** `FrameworkLabelService`에 `@Service`가 붙어 있어도, Runtime의 기본 스캔은 `io.github.microserverlab.microserver.runtime` 아래에서 시작한다. 복사한 서비스는 별도의 `framework.mybatis.service` 패키지에 있으므로, 4.3절에서 등록한 MyBatis 자동 구성에 `@Import`를 추가해 Spring이 이 서비스 객체를 생성하도록 한다. 이렇게 등록된 객체를 테스트의 `@Autowired`가 주입받는다.
+
+    **수정할 설정 파일**
+
+    ```text
+    workspace/microserver-framework/microserver-framework-mybatis/src/main/java/io/github/microserverlab/microserver/framework/mybatis/MicroServerMyBatisConfig.java
+    ```
+
+    위 파일의 import 목록에 아래 두 줄을 추가한다.
+
+    ```java
+    import io.github.microserverlab.microserver.framework.mybatis.service.FrameworkLabelService;
+    import org.springframework.context.annotation.Import;
+    ```
+
+    클래스의 기존 `@AutoConfiguration` 아래에 다음 줄을 추가하고 `@MapperScan`과 기존 Bean 메서드는 유지한다.
+
+    ```java
+    @Import(FrameworkLabelService.class)
+    ```
+
+    !!! tip "Spring @Import로 서비스와 설정 가져오기"
+        **서비스 하나 등록** — 이 가이드의 `@Import(FrameworkLabelService.class)`는 MyBatis 자동 구성이 적용될 때 Framework 서비스를 Bean으로 등록한다. Runtime의 기본 스캔 범위 밖에 있는 서비스도 이렇게 등록하면 테스트의 `@Autowired` 필드에 주입된다.
+
+        **여러 클래스 등록** — 클래스 목록을 중괄호로 감싼다. 아래는 두 번째 서비스가 있는 경우의 문법 예시다.
+
+        ```java
+        @Import({FrameworkLabelService.class, AnotherFrameworkService.class})
+        ```
+
+        **`@Configuration` 가져오기** — 별도 설정 클래스의 이름을 `@Import`에 지정한다. 예를 들어 `LabelConfiguration`에 서비스 Bean을 정의해 두면, `@Import(LabelConfiguration.class)`를 붙인 설정이 적용될 때 Spring이 `LabelConfiguration`을 읽고 그 안의 `@Bean` 정의도 등록한다.
+
+        ```java
+        @Configuration(proxyBeanMethods = false)
+        class LabelConfiguration {
+            @Bean
+            FrameworkLabelService frameworkLabelService(FrameworkLabelMapper mapper) {
+                return new FrameworkLabelService(mapper);
+            }
+        }
+
+        @Configuration(proxyBeanMethods = false)
+        @Import(LabelConfiguration.class)
+        class ExampleConfiguration {
+        }
+        ```
+
+        위 두 예시는 사용법을 보여준다. 실제 가이드에서는 `@Import(FrameworkLabelService.class)` 한 줄을 적용한다. VS Code의 미사용 import 경고는 애너테이션에서 가져온 타입을 참조하면 사라지며, Bean 주입은 테스트 실행으로 확인한다.
+
+3. **통합 테스트 복사 및 패키지 수정** — 기존 `microserver/src/test/java` 아래 `io.github.microserverlab.microserver.mybatis`의 `MyBatisMapperIntegrationTest.java`를 Runtime의 아래 폴더에 복사한다.
+
+    ```text
+    workspace/microserver-runtime/src/test/java/
+    └── io/github/microserverlab/microserver/runtime/mybatis/
+        └── MyBatisMapperIntegrationTest.java
+    ```
+
+    테스트의 `package`를 새 폴더에 맞추고, Business 매퍼와 서비스의 두 `import`를 5절에서 실제로 배치한 `io.github.microserverlab.microserver.runtime.business.mybatis` 하위 패키지로 바꾼다. Framework 매퍼와 서비스의 `import`는 기존 Framework 패키지를 유지한다.
+
+**Runtime 통합 테스트 최종 코드**
+
+```java
+package io.github.microserverlab.microserver.runtime.mybatis;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import javax.sql.DataSource;
+
+import io.github.microserverlab.microserver.framework.mybatis.mapper.FrameworkLabelMapper;
+import io.github.microserverlab.microserver.framework.mybatis.service.FrameworkLabelService;
+import io.github.microserverlab.microserver.runtime.business.mybatis.mapper.BusinessLabelMapper;
+import io.github.microserverlab.microserver.runtime.business.mybatis.service.BusinessLabelService;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+class MyBatisMapperIntegrationTest {
+
+    @Autowired
+    FrameworkLabelService frameworkService;
+
+    @Autowired
+    BusinessLabelService businessService;
+
+    @Autowired
+    @Qualifier("frameworkDataSource")
+    DataSource frameworkDataSource;
+
+    @Autowired
+    @Qualifier("businessDataSource")
+    DataSource businessDataSource;
+
+    @Autowired
+    @Qualifier("frameworkSqlSessionFactory")
+    SqlSessionFactory frameworkFactory;
+
+    @Autowired
+    @Qualifier("businessSqlSessionFactory")
+    SqlSessionFactory businessFactory;
+
+    @Test
+    void queriesEachDatabaseThroughItsServiceAndMapper() throws SQLException {
+        assertDatabaseUrl(frameworkDataSource, "jdbc:h2:mem:frameworkdb");
+        assertDatabaseUrl(businessDataSource, "jdbc:h2:mem:businessdb");
+        loadFixture(frameworkDataSource, "sql/framework-mapper-fixture.sql");
+        loadFixture(businessDataSource, "sql/business-mapper-fixture.sql");
+
+        assertThat(frameworkService.findDisplayName("sample")).isEqualTo("Framework DB");
+        assertThat(businessService.findDisplayName("sample")).isEqualTo("Business DB");
+        assertThat(businessService.findDisplayName("missing")).isNull();
+    }
+
+    @Test
+    void registersOnlyTheStatementsOwnedByEachFactory() {
+        String frameworkStatement = FrameworkLabelMapper.class.getName() + ".findDisplayName";
+        String businessStatement = BusinessLabelMapper.class.getName() + ".findDisplayName";
+
+        assertThat(frameworkFactory.getConfiguration().hasStatement(frameworkStatement)).isTrue();
+        assertThat(frameworkFactory.getConfiguration().hasStatement(businessStatement)).isFalse();
+        assertThat(businessFactory.getConfiguration().hasStatement(businessStatement)).isTrue();
+        assertThat(businessFactory.getConfiguration().hasStatement(frameworkStatement)).isFalse();
+    }
+
+    private void assertDatabaseUrl(DataSource dataSource, String expected) throws SQLException {
+        try (Connection connection = dataSource.getConnection()) {
+            assertThat(connection.getMetaData().getURL()).isEqualTo(expected);
+        }
+    }
+
+    private void loadFixture(DataSource dataSource, String path) {
+        new ResourceDatabasePopulator(new ClassPathResource(path)).execute(dataSource);
+    }
+}
+```
+
+#### VS Code에서 실행하고 결과 확인
+
+1. **테스트 설정 확인** — MicroServer VS Code에서 `workspace`를 열고 `workspace/.vscode/settings.json`의 `java.test.config`에 `microserver-runtime-local`이 있는지 확인한다. 이 항목의 `vmArgs`가 `local` 프로파일과 외부 리소스 경로를 전달한다.
+2. **Runtime 테스트 설정 선택** — `java.test.defaultConfig`가 다른 구성을 가리키면 이번 실행에 사용할 이름을 아래처럼 지정한다. 기존 `java.test.config` 항목들은 유지한다. [VS Code 테스트 설정](multi_project_setup.md#73)
+
+    ```json
+    "java.test.defaultConfig": "microserver-runtime-local"
+    ```
+
+3. **테스트 실행** — Runtime의 `MyBatisMapperIntegrationTest.java`를 열고 클래스 위의 **Run Tests**를 누른다. 테스트가 자체 Spring 컨텍스트를 띄우므로 6.3절의 Runtime 실행은 종료한 상태에서 진행해도 된다.
+4. **결과 확인** — 왼쪽 **Testing** 패널에서 테스트 클래스를 펼치고 아래 두 메서드가 모두 통과했는지 확인한다. 실패하면 해당 테스트를 선택해 **Peek Output**에서 예외 메시지와 기대값을 확인한다.
 
 | 테스트 메서드 | 기대 결과 |
 | --- | --- |
-| `queriesEachDatabaseThroughItsServiceAndMapper` | 같은 키 `sample`을 조회해 Framework는 `Framework DB`, Business는 `Business DB`를 반환한다. |
+| `queriesEachDatabaseThroughItsServiceAndMapper` | 각 JDBC URL이 담당 H2 DB를 가리키고, `sample` 조회 결과가 각각 `Framework DB`와 `Business DB`다. Business DB의 `missing` 조회는 `null`이다. |
 | `registersOnlyTheStatementsOwnedByEachFactory` | 두 Factory 모두 담당 매퍼의 SQL만 등록한다. |
 
-이 테스트는 각 H2 DB에 fixture를 넣은 뒤 서비스를 호출한다. 테스트 결과는 Testing 패널에서 확인한다. [기존 통합 테스트와 fixture 예제](../01_datasource/mybatis_integration_verification.md)
+!!! tip "Testing 패널에 Runtime 테스트가 보이지 않을 때"
+    파일을 복사한 뒤에도 **Testing → microserver-runtime** 아래가 비어 있으면 VS Code가 새 테스트 소스 폴더를 아직 반영하지 않았을 수 있다. 실제로 Gradle에서는 테스트가 통과했지만, VS Code가 `src/test/java`와 `src/test/resources`를 프로젝트에 반영하기 전에는 목록에 나타나지 않았다.
+
+    1. 명령 팔레트(macOS `⌘⇧P`, Windows `Ctrl+Shift+P`)에서 **Java: Reload Projects**를 실행하고 프로젝트 가져오기가 끝날 때까지 기다린다.
+    2. **Testing** 패널에서 **microserver-runtime → io.github.microserverlab.microserver.runtime.mybatis → MyBatisMapperIntegrationTest**가 나타나는지 확인한다. 목록이 갱신되지 않으면 패널 상단의 **새로 고침(↻)** 을 누른다.
+    3. Runtime 쪽 테스트 클래스 행의 **▶**를 누른다. 구성 선택창이 뜨면 **microserver-runtime-local**을 고르고, 두 테스트 메서드에 초록 체크가 표시되는지 확인한다.
+
+    기존 `microserver`에도 같은 이름의 테스트가 있다. 실행 대상은 Testing 패널에서 누른 테스트 행으로 정해지고, 구성 선택창은 그 실행에 전달할 옵션을 정한다.
+
+!!! tip "기동 확인과 통합 테스트의 차이"
+    6.3절의 기동 로그는 두 커넥션 풀이 초기화됐음을 보여준다. 이 절의 테스트는 웹 서버 없이 Spring 컨텍스트를 띄우고, 두 로컬 H2 인메모리 DB에 fixture를 실행해 실제 SQL 결과를 검증한다. 코드의 JDBC URL 기대값과 SQL은 2.1절의 로컬 H2 예시를 기준으로 한다.
+
+    [기존 통합 테스트와 fixture 예제](../01_datasource/mybatis_integration_verification.md)
 
 | 증상 | 확인할 위치 |
 | --- | --- |
@@ -613,5 +843,19 @@ Runtime에 복사한 `src/main/resources/mybatis/mapper/business/BusinessLabelMa
 | `Invalid bound statement` | XML의 `namespace`·`id`, 매퍼의 Template, 해당 Factory의 XML 검색 패턴 |
 | `mapper_label` 테이블이 없음 | 테스트 fixture를 담당 DataSource에 실행했는지 확인. `spring.sql.init.mode: never`에서는 기동 시 테스트 테이블을 만들지 않는다. |
 
-!!! note "기동 확인과 SQL 검증"
-    기동 로그는 Spring 컨텍스트 초기화 결과를 보여준다. 실제 SQL이 올바른 DB에서 실행되는지는 fixture를 넣고 매퍼를 호출해 검증한다. 테스트 프로파일 전달과 패키징·실행 검증은 후속 가이드에서 이어간다.
+## 7. 구성 완료와 다음 단계
+
+### 7.1 완료 기준
+
+아래 항목을 모두 확인하면 **DataSource·MyBatis 공통 프로젝트 구성**을 완료한 것이다.
+
+- [ ] **공통 구성 등록** — Framework Starter를 사용하는 Runtime에서 두 DataSource, JDBC 트랜잭션 관리자, MyBatis 세션이 자동 구성된다.
+- [ ] **두 경로로 기동 확인** — Gradle과 VS Code에서 Runtime을 각각 `local`로 실행하고, 두 Hikari 풀의 `Start completed`와 Runtime의 `Started` 로그를 확인했다.
+- [ ] **업무 SQL 연결 확인** — Runtime의 업무 매퍼와 SQL XML을 배치하고 Business 세션에 연결했다.
+- [ ] **매퍼 통합 테스트 통과** — Runtime의 `MyBatisMapperIntegrationTest`에서 같은 키가 두 DB의 서로 다른 값을 반환하고, 각 Factory에 담당 SQL만 등록되는지 확인했다.
+
+### 7.2 다음 단계 — 통합 테스트와 패키징·실행 검증
+
+1. **Gradle 테스트 실행 정리** — 터미널에서도 `local` 프로파일과 외부 리소스 경로를 전달해 Runtime 통합 테스트를 재현한다.
+2. **Runtime 실행 JAR 생성** — `bootJar`로 패키징하고, Framework 라이브러리와 실행에 필요한 MyBatis 리소스가 포함됐는지 확인한다.
+3. **패키징된 JAR 실행** — 외부 리소스 경로를 지정해 `java -jar`로 실행하고, `local` 활성화와 두 DB 풀의 기동을 확인한다.
