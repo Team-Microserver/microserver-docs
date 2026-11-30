@@ -1304,6 +1304,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 구성 완료와 다음 단계
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 구성 완료와 다음 단계">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 다음 단계 — 통합 테스트와 패키징·실행 검증
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1987,6 +2026,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 구성 완료와 다음 단계
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 구성 완료와 다음 단계">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 완료 기준
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 다음 단계 — 통합 테스트와 패키징·실행 검증
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2521,11 +2599,13 @@
 <li><strong>종료</strong> — 명령을 실행한 터미널에서 <code>Ctrl+C</code>를 누르고 프롬프트가 돌아오면 6.3절을 진행한다.</li>
 </ol>
 <h3 id="63-vs-code-runtime">6.3 VS Code에서 Runtime 실행<a class="headerlink" href="#63-vs-code-runtime" title="Permanent link">&para;</a></h3>
+<p><strong>목적</strong> — Gradle 기동 확인을 마친 뒤 VS Code의 실행 구성으로도 <code>local</code> 프로파일과 두 DB 커넥션 풀이 정상적으로 초기화되는지 확인한다.</p>
 <ol>
-<li><strong>프로젝트 불러오기</strong> — MicroServer VS Code에서 두 프로젝트가 들어 있는 <code>workspace</code>를 연다. 의존성을 추가한 뒤 아직 반영하지 않았다면 명령 팔레트에서 <strong>Java: Reload Projects</strong>를 실행한다.</li>
-<li><strong>실행 구성 선택</strong> — <strong>Run and Debug → Microserver Runtime (local)</strong> 을 선택하고 <code>F5</code>를 누른다. 이 구성은 <code>launch.json</code>의 <code>vmArgs</code>로 <code>local</code> 프로파일과 외부 리소스 경로를 전달한다. <a href="../multi_project_setup/#72-launchjson">VS Code 실행 구성</a></li>
-<li><strong>VS Code 하단 Terminal에서 확인</strong> — 이번 디버그 실행이 출력한 로그에서 아래 네 메시지를 확인한다. Gradle 실행에서도 같은 기준을 사용한다.</li>
-<li><strong>종료</strong> — 디버그 도구 모음의 <strong>Stop</strong> 버튼을 누른다.</li>
+<li><strong>Gradle 실행 종료</strong> — 6.2절의 <code>bootRun</code>이 실행 중이면 해당 터미널에서 <code>Ctrl+C</code>를 누른다. 프롬프트가 돌아오면 다음 단계로 이동한다.</li>
+<li><strong>워크스페이스 열기</strong> — MicroServer VS Code에서 <code>microserver-framework</code>와 <code>microserver-runtime</code>이 들어 있는 상위 <code>workspace</code> 폴더를 연다.</li>
+<li><strong>Runtime 실행</strong> — 왼쪽 <strong>Run and Debug</strong>를 열고, 상단 실행 구성 목록에서 <strong>Microserver Runtime (local)</strong> 을 선택한다. 초록색 실행 버튼을 누르거나 <code>F5</code>를 누른다.</li>
+<li><strong>새 기동 로그 확인</strong> — 하단 <strong>Terminal</strong> 패널에서 방금 시작한 Runtime의 로그를 연다. 아래 표에서 <code>local</code> 활성화, Framework·Business 풀 각각의 시작 완료, Runtime 기동 완료를 모두 확인한다. 두 풀의 로그가 나오는 순서는 달라질 수 있다.</li>
+<li><strong>VS Code 실행 종료</strong> — 확인이 끝나면 디버그 도구 모음의 <strong>Stop</strong> 버튼을 누른다.</li>
 </ol>
 <h4 id="631">6.3.1 기동 완료 기준<a class="headerlink" href="#631" title="Permanent link">&para;</a></h4>
 <table>
@@ -2554,12 +2634,214 @@
 </tr>
 </tbody>
 </table>
+<div class="admonition tip">
+<p class="admonition-title">Java: Reload Projects가 필요한 경우</p>
+<p>Gradle 의존성은 앞 단계에서 <code>build.gradle</code>에 이미 선언되어 있다. VS Code에 새 의존성이 반영되어 Java import 오류가 없다면 바로 실행하면 된다.</p>
+<p>Gradle 빌드는 성공했는데 VS Code에서 <code>@Param</code> 같은 import 오류가 남아 있다면 명령 팔레트에서 <strong>Java: Reload Projects</strong>를 실행한다. 이 명령은 기존 Gradle 설정을 다시 읽어 VS Code가 사용하는 Java 클래스패스를 갱신한다.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">실행 설정과 로그 위치</p>
+<p><code>workspace/.vscode/launch.json</code>의 <strong>Microserver Runtime (local)</strong> 구성은 <code>vmArgs</code>로 <code>local</code> 프로파일과 외부 리소스 경로를 전달한다. <code>"console": "integratedTerminal"</code> 설정으로 기동 로그가 하단 Terminal에 표시된다. <a href="../multi_project_setup/#72-launchjson">VS Code 실행 구성</a></p>
+</div>
 <h3 id="64">6.4 통합 테스트로 매퍼 조회 확인<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
+<p><strong>목적</strong> — 같은 키 <code>sample</code>을 두 DB에서 조회해 Framework 매퍼와 Business 매퍼가 각각 담당 DB에서 SQL을 실행하는지 확인한다. 두 Factory가 담당 매퍼의 SQL만 등록했는지도 함께 검사한다.</p>
+<h4 id="_1">테스트 준비와 코드 수정<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h4>
 <ol>
-<li>기존 <code>microserver/src/test/resources/sql/</code>의 <code>framework-mapper-fixture.sql</code>과 <code>business-mapper-fixture.sql</code>을 Runtime의 <code>src/test/resources/sql/</code>에 복사한다.</li>
-<li>기존 <code>MyBatisMapperIntegrationTest</code>를 Runtime의 <code>src/test/java</code> 아래 <code>io.github.microserverlab.microserver.runtime.mybatis</code> 패키지에 복사한다. Business 매퍼·서비스 import를 5절의 패키지로 바꾸고, 테스트가 주입받는 <code>FrameworkLabelService</code>는 4절 팁에 따라 등록한다.</li>
-<li>VS Code에서 테스트 파일을 열고 클래스 위의 <strong>Run Tests</strong>를 누른다. 앞 가이드 7.3의 <code>microserver-runtime-local</code> 테스트 설정이 선택되어 있어야 한다. <a href="../multi_project_setup/#73">VS Code 테스트 설정</a></li>
-<li>왼쪽 <strong>Testing</strong> 패널에서 아래 두 테스트가 통과했는지 확인한다.</li>
+<li>
+<p><strong>테스트 데이터 복사</strong> — <code>workspace/microserver/src/test/resources/sql/</code>에서 아래 두 파일을 <code>workspace/microserver-runtime/src/test/resources/sql/</code>로 복사한다. 각 파일은 담당 H2 DB에 <code>mapper_label</code> 테이블을 만들고, 같은 키에 서로 다른 값을 넣는다.</p>
+<table>
+<thead>
+<tr>
+<th>파일</th>
+<th>담당 DB</th>
+<th><code>sample</code>의 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>framework-mapper-fixture.sql</code></td>
+<td>Framework</td>
+<td><code>Framework DB</code></td>
+</tr>
+<tr>
+<td><code>business-mapper-fixture.sql</code></td>
+<td>Business</td>
+<td><code>Business DB</code></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>Framework 서비스 복사 및 등록</strong> — 이 테스트는 업무 서비스와 Framework 서비스를 각각 호출해 두 DB를 검증한다. Framework 쪽에서는 테스트의 <code>@Autowired FrameworkLabelService</code> 필드에 Spring이 서비스 Bean을 넣어 준다. 테스트가 서비스의 <code>findDisplayName("sample")</code>을 호출하면, 서비스는 <code>frameworkTransactionManager</code>가 관리하는 트랜잭션에서 <code>FrameworkLabelMapper</code>로 SQL을 실행한다.</p>
+<p><strong>① 기존 프로젝트의 서비스 파일을 Framework 모듈에 복사한다.</strong> 원본은 기존 <code>microserver</code>에 있고, 새 Runtime은 Starter를 통해 Framework 모듈의 클래스를 사용한다. 아래 목적지 폴더가 없으면 만든 뒤 파일을 복사한다.</p>
+<p><strong>원본 파일</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>workspace/microserver/src/main/java/io/github/microserverlab/microserver/framework/mybatis/service/FrameworkLabelService.java
+</span></code></pre></div>
+<p><strong>복사할 목적지 파일</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>workspace/microserver-framework/microserver-framework-mybatis/src/main/java/io/github/microserverlab/microserver/framework/mybatis/service/FrameworkLabelService.java
+</span></code></pre></div>
+<p>파일을 담는 모듈이 바뀌어도 <code>src/main/java/</code> 아래 패키지 경로는 같으므로, 파일 첫 줄의 <code>package io.github.microserverlab.microserver.framework.mybatis.service;</code>는 유지한다. 테스트의 Framework 서비스 import도 이 패키지를 사용한다.</p>
+<p><strong>복사한 서비스의 최종 코드</strong></p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="kn">package</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.framework.mybatis.service</span><span class="p">;</span>
+</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>
+</span><span id="__span-37-3"><a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.framework.mybatis.mapper.FrameworkLabelMapper</span><span class="p">;</span>
+</span><span id="__span-37-4"><a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Service</span><span class="p">;</span>
+</span><span id="__span-37-5"><a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.transaction.annotation.Transactional</span><span class="p">;</span>
+</span><span id="__span-37-6"><a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>
+</span><span id="__span-37-7"><a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="nd">@Service</span>
+</span><span id="__span-37-8"><a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">FrameworkLabelService</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-37-9"><a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>
+</span><span id="__span-37-10"><a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">FrameworkLabelMapper</span><span class="w"> </span><span class="n">mapper</span><span class="p">;</span>
+</span><span id="__span-37-11"><a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>
+</span><span id="__span-37-12"><a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">FrameworkLabelService</span><span class="p">(</span><span class="n">FrameworkLabelMapper</span><span class="w"> </span><span class="n">mapper</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-37-13"><a id="__codelineno-37-13" name="__codelineno-37-13" href="#__codelineno-37-13"></a><span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">mapper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mapper</span><span class="p">;</span>
+</span><span id="__span-37-14"><a id="__codelineno-37-14" name="__codelineno-37-14" href="#__codelineno-37-14"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-37-15"><a id="__codelineno-37-15" name="__codelineno-37-15" href="#__codelineno-37-15"></a>
+</span><span id="__span-37-16"><a id="__codelineno-37-16" name="__codelineno-37-16" href="#__codelineno-37-16"></a><span class="w">    </span><span class="nd">@Transactional</span><span class="p">(</span><span class="n">transactionManager</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;frameworkTransactionManager&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">readOnly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+</span><span id="__span-37-17"><a id="__codelineno-37-17" name="__codelineno-37-17" href="#__codelineno-37-17"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">findDisplayName</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-37-18"><a id="__codelineno-37-18" name="__codelineno-37-18" href="#__codelineno-37-18"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">mapper</span><span class="p">.</span><span class="na">findDisplayName</span><span class="p">(</span><span class="n">code</span><span class="p">);</span>
+</span><span id="__span-37-19"><a id="__codelineno-37-19" name="__codelineno-37-19" href="#__codelineno-37-19"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-37-20"><a id="__codelineno-37-20" name="__codelineno-37-20" href="#__codelineno-37-20"></a>
+</span><span id="__span-37-21"><a id="__codelineno-37-21" name="__codelineno-37-21" href="#__codelineno-37-21"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">findLabel</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-37-22"><a id="__codelineno-37-22" name="__codelineno-37-22" href="#__codelineno-37-22"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">findDisplayName</span><span class="p">(</span><span class="n">code</span><span class="p">);</span>
+</span><span id="__span-37-23"><a id="__codelineno-37-23" name="__codelineno-37-23" href="#__codelineno-37-23"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-37-24"><a id="__codelineno-37-24" name="__codelineno-37-24" href="#__codelineno-37-24"></a><span class="p">}</span>
+</span></code></pre></div>
+<p><strong>② 복사한 서비스를 Spring Bean으로 등록한다.</strong> <code>FrameworkLabelService</code>에 <code>@Service</code>가 붙어 있어도, Runtime의 기본 스캔은 <code>io.github.microserverlab.microserver.runtime</code> 아래에서 시작한다. 복사한 서비스는 별도의 <code>framework.mybatis.service</code> 패키지에 있으므로, 4.3절에서 등록한 MyBatis 자동 구성에 <code>@Import</code>를 추가해 Spring이 이 서비스 객체를 생성하도록 한다. 이렇게 등록된 객체를 테스트의 <code>@Autowired</code>가 주입받는다.</p>
+<p><strong>수정할 설정 파일</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>workspace/microserver-framework/microserver-framework-mybatis/src/main/java/io/github/microserverlab/microserver/framework/mybatis/MicroServerMyBatisConfig.java
+</span></code></pre></div>
+<p>위 파일의 import 목록에 아래 두 줄을 추가한다.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.framework.mybatis.service.FrameworkLabelService</span><span class="p">;</span>
+</span><span id="__span-39-2"><a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.context.annotation.Import</span><span class="p">;</span>
+</span></code></pre></div>
+<p>클래스의 기존 <code>@AutoConfiguration</code> 아래에 다음 줄을 추가하고 <code>@MapperScan</code>과 기존 Bean 메서드는 유지한다.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="nd">@Import</span><span class="p">(</span><span class="n">FrameworkLabelService</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Spring @Import로 서비스와 설정 가져오기</p>
+<p><strong>서비스 하나 등록</strong> — 이 가이드의 <code>@Import(FrameworkLabelService.class)</code>는 MyBatis 자동 구성이 적용될 때 Framework 서비스를 Bean으로 등록한다. Runtime의 기본 스캔 범위 밖에 있는 서비스도 이렇게 등록하면 테스트의 <code>@Autowired</code> 필드에 주입된다.</p>
+<p><strong>여러 클래스 등록</strong> — 클래스 목록을 중괄호로 감싼다. 아래는 두 번째 서비스가 있는 경우의 문법 예시다.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="nd">@Import</span><span class="p">({</span><span class="n">FrameworkLabelService</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">AnotherFrameworkService</span><span class="p">.</span><span class="na">class</span><span class="p">})</span>
+</span></code></pre></div>
+<p><strong><code>@Configuration</code> 가져오기</strong> — 별도 설정 클래스의 이름을 <code>@Import</code>에 지정한다. 예를 들어 <code>LabelConfiguration</code>에 서비스 Bean을 정의해 두면, <code>@Import(LabelConfiguration.class)</code>를 붙인 설정이 적용될 때 Spring이 <code>LabelConfiguration</code>을 읽고 그 안의 <code>@Bean</code> 정의도 등록한다.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="nd">@Configuration</span><span class="p">(</span><span class="n">proxyBeanMethods</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+</span><span id="__span-42-2"><a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a><span class="kd">class</span> <span class="nc">LabelConfiguration</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-42-3"><a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a><span class="w">    </span><span class="nd">@Bean</span>
+</span><span id="__span-42-4"><a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="w">    </span><span class="n">FrameworkLabelService</span><span class="w"> </span><span class="nf">frameworkLabelService</span><span class="p">(</span><span class="n">FrameworkLabelMapper</span><span class="w"> </span><span class="n">mapper</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-42-5"><a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FrameworkLabelService</span><span class="p">(</span><span class="n">mapper</span><span class="p">);</span>
+</span><span id="__span-42-6"><a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-42-7"><a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="p">}</span>
+</span><span id="__span-42-8"><a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a>
+</span><span id="__span-42-9"><a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a><span class="nd">@Configuration</span><span class="p">(</span><span class="n">proxyBeanMethods</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+</span><span id="__span-42-10"><a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a><span class="nd">@Import</span><span class="p">(</span><span class="n">LabelConfiguration</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+</span><span id="__span-42-11"><a id="__codelineno-42-11" name="__codelineno-42-11" href="#__codelineno-42-11"></a><span class="kd">class</span> <span class="nc">ExampleConfiguration</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-42-12"><a id="__codelineno-42-12" name="__codelineno-42-12" href="#__codelineno-42-12"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>위 두 예시는 사용법을 보여준다. 실제 가이드에서는 <code>@Import(FrameworkLabelService.class)</code> 한 줄을 적용한다. VS Code의 미사용 import 경고는 애너테이션에서 가져온 타입을 참조하면 사라지며, Bean 주입은 테스트 실행으로 확인한다.</p>
+</div>
+</li>
+<li>
+<p><strong>통합 테스트 복사 및 패키지 수정</strong> — 기존 <code>microserver/src/test/java</code> 아래 <code>io.github.microserverlab.microserver.mybatis</code>의 <code>MyBatisMapperIntegrationTest.java</code>를 Runtime의 아래 폴더에 복사한다.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>workspace/microserver-runtime/src/test/java/
+</span><span id="__span-43-2"><a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>└── io/github/microserverlab/microserver/runtime/mybatis/
+</span><span id="__span-43-3"><a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>    └── MyBatisMapperIntegrationTest.java
+</span></code></pre></div>
+<p>테스트의 <code>package</code>를 새 폴더에 맞추고, Business 매퍼와 서비스의 두 <code>import</code>를 5절에서 실제로 배치한 <code>io.github.microserverlab.microserver.runtime.business.mybatis</code> 하위 패키지로 바꾼다. Framework 매퍼와 서비스의 <code>import</code>는 기존 Framework 패키지를 유지한다.</p>
+</li>
+</ol>
+<p><strong>Runtime 통합 테스트 최종 코드</strong></p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="kn">package</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.runtime.mybatis</span><span class="p">;</span>
+</span><span id="__span-44-2"><a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>
+</span><span id="__span-44-3"><a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a><span class="kn">import static</span><span class="w"> </span><span class="nn">org.assertj.core.api.Assertions.assertThat</span><span class="p">;</span>
+</span><span id="__span-44-4"><a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>
+</span><span id="__span-44-5"><a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">java.sql.Connection</span><span class="p">;</span>
+</span><span id="__span-44-6"><a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a><span class="kn">import</span><span class="w"> </span><span class="nn">java.sql.SQLException</span><span class="p">;</span>
+</span><span id="__span-44-7"><a id="__codelineno-44-7" name="__codelineno-44-7" href="#__codelineno-44-7"></a><span class="kn">import</span><span class="w"> </span><span class="nn">javax.sql.DataSource</span><span class="p">;</span>
+</span><span id="__span-44-8"><a id="__codelineno-44-8" name="__codelineno-44-8" href="#__codelineno-44-8"></a>
+</span><span id="__span-44-9"><a id="__codelineno-44-9" name="__codelineno-44-9" href="#__codelineno-44-9"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.framework.mybatis.mapper.FrameworkLabelMapper</span><span class="p">;</span>
+</span><span id="__span-44-10"><a id="__codelineno-44-10" name="__codelineno-44-10" href="#__codelineno-44-10"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.framework.mybatis.service.FrameworkLabelService</span><span class="p">;</span>
+</span><span id="__span-44-11"><a id="__codelineno-44-11" name="__codelineno-44-11" href="#__codelineno-44-11"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.runtime.business.mybatis.mapper.BusinessLabelMapper</span><span class="p">;</span>
+</span><span id="__span-44-12"><a id="__codelineno-44-12" name="__codelineno-44-12" href="#__codelineno-44-12"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io.github.microserverlab.microserver.runtime.business.mybatis.service.BusinessLabelService</span><span class="p">;</span>
+</span><span id="__span-44-13"><a id="__codelineno-44-13" name="__codelineno-44-13" href="#__codelineno-44-13"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.apache.ibatis.session.SqlSessionFactory</span><span class="p">;</span>
+</span><span id="__span-44-14"><a id="__codelineno-44-14" name="__codelineno-44-14" href="#__codelineno-44-14"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.Test</span><span class="p">;</span>
+</span><span id="__span-44-15"><a id="__codelineno-44-15" name="__codelineno-44-15" href="#__codelineno-44-15"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.beans.factory.annotation.Autowired</span><span class="p">;</span>
+</span><span id="__span-44-16"><a id="__codelineno-44-16" name="__codelineno-44-16" href="#__codelineno-44-16"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.beans.factory.annotation.Qualifier</span><span class="p">;</span>
+</span><span id="__span-44-17"><a id="__codelineno-44-17" name="__codelineno-44-17" href="#__codelineno-44-17"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.test.context.SpringBootTest</span><span class="p">;</span>
+</span><span id="__span-44-18"><a id="__codelineno-44-18" name="__codelineno-44-18" href="#__codelineno-44-18"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.core.io.ClassPathResource</span><span class="p">;</span>
+</span><span id="__span-44-19"><a id="__codelineno-44-19" name="__codelineno-44-19" href="#__codelineno-44-19"></a><span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.jdbc.datasource.init.ResourceDatabasePopulator</span><span class="p">;</span>
+</span><span id="__span-44-20"><a id="__codelineno-44-20" name="__codelineno-44-20" href="#__codelineno-44-20"></a>
+</span><span id="__span-44-21"><a id="__codelineno-44-21" name="__codelineno-44-21" href="#__codelineno-44-21"></a><span class="nd">@SpringBootTest</span><span class="p">(</span><span class="n">webEnvironment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SpringBootTest</span><span class="p">.</span><span class="na">WebEnvironment</span><span class="p">.</span><span class="na">NONE</span><span class="p">)</span>
+</span><span id="__span-44-22"><a id="__codelineno-44-22" name="__codelineno-44-22" href="#__codelineno-44-22"></a><span class="kd">class</span> <span class="nc">MyBatisMapperIntegrationTest</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-44-23"><a id="__codelineno-44-23" name="__codelineno-44-23" href="#__codelineno-44-23"></a>
+</span><span id="__span-44-24"><a id="__codelineno-44-24" name="__codelineno-44-24" href="#__codelineno-44-24"></a><span class="w">    </span><span class="nd">@Autowired</span>
+</span><span id="__span-44-25"><a id="__codelineno-44-25" name="__codelineno-44-25" href="#__codelineno-44-25"></a><span class="w">    </span><span class="n">FrameworkLabelService</span><span class="w"> </span><span class="n">frameworkService</span><span class="p">;</span>
+</span><span id="__span-44-26"><a id="__codelineno-44-26" name="__codelineno-44-26" href="#__codelineno-44-26"></a>
+</span><span id="__span-44-27"><a id="__codelineno-44-27" name="__codelineno-44-27" href="#__codelineno-44-27"></a><span class="w">    </span><span class="nd">@Autowired</span>
+</span><span id="__span-44-28"><a id="__codelineno-44-28" name="__codelineno-44-28" href="#__codelineno-44-28"></a><span class="w">    </span><span class="n">BusinessLabelService</span><span class="w"> </span><span class="n">businessService</span><span class="p">;</span>
+</span><span id="__span-44-29"><a id="__codelineno-44-29" name="__codelineno-44-29" href="#__codelineno-44-29"></a>
+</span><span id="__span-44-30"><a id="__codelineno-44-30" name="__codelineno-44-30" href="#__codelineno-44-30"></a><span class="w">    </span><span class="nd">@Autowired</span>
+</span><span id="__span-44-31"><a id="__codelineno-44-31" name="__codelineno-44-31" href="#__codelineno-44-31"></a><span class="w">    </span><span class="nd">@Qualifier</span><span class="p">(</span><span class="s">&quot;frameworkDataSource&quot;</span><span class="p">)</span>
+</span><span id="__span-44-32"><a id="__codelineno-44-32" name="__codelineno-44-32" href="#__codelineno-44-32"></a><span class="w">    </span><span class="n">DataSource</span><span class="w"> </span><span class="n">frameworkDataSource</span><span class="p">;</span>
+</span><span id="__span-44-33"><a id="__codelineno-44-33" name="__codelineno-44-33" href="#__codelineno-44-33"></a>
+</span><span id="__span-44-34"><a id="__codelineno-44-34" name="__codelineno-44-34" href="#__codelineno-44-34"></a><span class="w">    </span><span class="nd">@Autowired</span>
+</span><span id="__span-44-35"><a id="__codelineno-44-35" name="__codelineno-44-35" href="#__codelineno-44-35"></a><span class="w">    </span><span class="nd">@Qualifier</span><span class="p">(</span><span class="s">&quot;businessDataSource&quot;</span><span class="p">)</span>
+</span><span id="__span-44-36"><a id="__codelineno-44-36" name="__codelineno-44-36" href="#__codelineno-44-36"></a><span class="w">    </span><span class="n">DataSource</span><span class="w"> </span><span class="n">businessDataSource</span><span class="p">;</span>
+</span><span id="__span-44-37"><a id="__codelineno-44-37" name="__codelineno-44-37" href="#__codelineno-44-37"></a>
+</span><span id="__span-44-38"><a id="__codelineno-44-38" name="__codelineno-44-38" href="#__codelineno-44-38"></a><span class="w">    </span><span class="nd">@Autowired</span>
+</span><span id="__span-44-39"><a id="__codelineno-44-39" name="__codelineno-44-39" href="#__codelineno-44-39"></a><span class="w">    </span><span class="nd">@Qualifier</span><span class="p">(</span><span class="s">&quot;frameworkSqlSessionFactory&quot;</span><span class="p">)</span>
+</span><span id="__span-44-40"><a id="__codelineno-44-40" name="__codelineno-44-40" href="#__codelineno-44-40"></a><span class="w">    </span><span class="n">SqlSessionFactory</span><span class="w"> </span><span class="n">frameworkFactory</span><span class="p">;</span>
+</span><span id="__span-44-41"><a id="__codelineno-44-41" name="__codelineno-44-41" href="#__codelineno-44-41"></a>
+</span><span id="__span-44-42"><a id="__codelineno-44-42" name="__codelineno-44-42" href="#__codelineno-44-42"></a><span class="w">    </span><span class="nd">@Autowired</span>
+</span><span id="__span-44-43"><a id="__codelineno-44-43" name="__codelineno-44-43" href="#__codelineno-44-43"></a><span class="w">    </span><span class="nd">@Qualifier</span><span class="p">(</span><span class="s">&quot;businessSqlSessionFactory&quot;</span><span class="p">)</span>
+</span><span id="__span-44-44"><a id="__codelineno-44-44" name="__codelineno-44-44" href="#__codelineno-44-44"></a><span class="w">    </span><span class="n">SqlSessionFactory</span><span class="w"> </span><span class="n">businessFactory</span><span class="p">;</span>
+</span><span id="__span-44-45"><a id="__codelineno-44-45" name="__codelineno-44-45" href="#__codelineno-44-45"></a>
+</span><span id="__span-44-46"><a id="__codelineno-44-46" name="__codelineno-44-46" href="#__codelineno-44-46"></a><span class="w">    </span><span class="nd">@Test</span>
+</span><span id="__span-44-47"><a id="__codelineno-44-47" name="__codelineno-44-47" href="#__codelineno-44-47"></a><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">queriesEachDatabaseThroughItsServiceAndMapper</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">SQLException</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-44-48"><a id="__codelineno-44-48" name="__codelineno-44-48" href="#__codelineno-44-48"></a><span class="w">        </span><span class="n">assertDatabaseUrl</span><span class="p">(</span><span class="n">frameworkDataSource</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;jdbc:h2:mem:frameworkdb&quot;</span><span class="p">);</span>
+</span><span id="__span-44-49"><a id="__codelineno-44-49" name="__codelineno-44-49" href="#__codelineno-44-49"></a><span class="w">        </span><span class="n">assertDatabaseUrl</span><span class="p">(</span><span class="n">businessDataSource</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;jdbc:h2:mem:businessdb&quot;</span><span class="p">);</span>
+</span><span id="__span-44-50"><a id="__codelineno-44-50" name="__codelineno-44-50" href="#__codelineno-44-50"></a><span class="w">        </span><span class="n">loadFixture</span><span class="p">(</span><span class="n">frameworkDataSource</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;sql/framework-mapper-fixture.sql&quot;</span><span class="p">);</span>
+</span><span id="__span-44-51"><a id="__codelineno-44-51" name="__codelineno-44-51" href="#__codelineno-44-51"></a><span class="w">        </span><span class="n">loadFixture</span><span class="p">(</span><span class="n">businessDataSource</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;sql/business-mapper-fixture.sql&quot;</span><span class="p">);</span>
+</span><span id="__span-44-52"><a id="__codelineno-44-52" name="__codelineno-44-52" href="#__codelineno-44-52"></a>
+</span><span id="__span-44-53"><a id="__codelineno-44-53" name="__codelineno-44-53" href="#__codelineno-44-53"></a><span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">frameworkService</span><span class="p">.</span><span class="na">findDisplayName</span><span class="p">(</span><span class="s">&quot;sample&quot;</span><span class="p">)).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="s">&quot;Framework DB&quot;</span><span class="p">);</span>
+</span><span id="__span-44-54"><a id="__codelineno-44-54" name="__codelineno-44-54" href="#__codelineno-44-54"></a><span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">businessService</span><span class="p">.</span><span class="na">findDisplayName</span><span class="p">(</span><span class="s">&quot;sample&quot;</span><span class="p">)).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="s">&quot;Business DB&quot;</span><span class="p">);</span>
+</span><span id="__span-44-55"><a id="__codelineno-44-55" name="__codelineno-44-55" href="#__codelineno-44-55"></a><span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">businessService</span><span class="p">.</span><span class="na">findDisplayName</span><span class="p">(</span><span class="s">&quot;missing&quot;</span><span class="p">)).</span><span class="na">isNull</span><span class="p">();</span>
+</span><span id="__span-44-56"><a id="__codelineno-44-56" name="__codelineno-44-56" href="#__codelineno-44-56"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-44-57"><a id="__codelineno-44-57" name="__codelineno-44-57" href="#__codelineno-44-57"></a>
+</span><span id="__span-44-58"><a id="__codelineno-44-58" name="__codelineno-44-58" href="#__codelineno-44-58"></a><span class="w">    </span><span class="nd">@Test</span>
+</span><span id="__span-44-59"><a id="__codelineno-44-59" name="__codelineno-44-59" href="#__codelineno-44-59"></a><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">registersOnlyTheStatementsOwnedByEachFactory</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-44-60"><a id="__codelineno-44-60" name="__codelineno-44-60" href="#__codelineno-44-60"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">frameworkStatement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FrameworkLabelMapper</span><span class="p">.</span><span class="na">class</span><span class="p">.</span><span class="na">getName</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;.findDisplayName&quot;</span><span class="p">;</span>
+</span><span id="__span-44-61"><a id="__codelineno-44-61" name="__codelineno-44-61" href="#__codelineno-44-61"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">businessStatement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BusinessLabelMapper</span><span class="p">.</span><span class="na">class</span><span class="p">.</span><span class="na">getName</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;.findDisplayName&quot;</span><span class="p">;</span>
+</span><span id="__span-44-62"><a id="__codelineno-44-62" name="__codelineno-44-62" href="#__codelineno-44-62"></a>
+</span><span id="__span-44-63"><a id="__codelineno-44-63" name="__codelineno-44-63" href="#__codelineno-44-63"></a><span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">frameworkFactory</span><span class="p">.</span><span class="na">getConfiguration</span><span class="p">().</span><span class="na">hasStatement</span><span class="p">(</span><span class="n">frameworkStatement</span><span class="p">)).</span><span class="na">isTrue</span><span class="p">();</span>
+</span><span id="__span-44-64"><a id="__codelineno-44-64" name="__codelineno-44-64" href="#__codelineno-44-64"></a><span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">frameworkFactory</span><span class="p">.</span><span class="na">getConfiguration</span><span class="p">().</span><span class="na">hasStatement</span><span class="p">(</span><span class="n">businessStatement</span><span class="p">)).</span><span class="na">isFalse</span><span class="p">();</span>
+</span><span id="__span-44-65"><a id="__codelineno-44-65" name="__codelineno-44-65" href="#__codelineno-44-65"></a><span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">businessFactory</span><span class="p">.</span><span class="na">getConfiguration</span><span class="p">().</span><span class="na">hasStatement</span><span class="p">(</span><span class="n">businessStatement</span><span class="p">)).</span><span class="na">isTrue</span><span class="p">();</span>
+</span><span id="__span-44-66"><a id="__codelineno-44-66" name="__codelineno-44-66" href="#__codelineno-44-66"></a><span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">businessFactory</span><span class="p">.</span><span class="na">getConfiguration</span><span class="p">().</span><span class="na">hasStatement</span><span class="p">(</span><span class="n">frameworkStatement</span><span class="p">)).</span><span class="na">isFalse</span><span class="p">();</span>
+</span><span id="__span-44-67"><a id="__codelineno-44-67" name="__codelineno-44-67" href="#__codelineno-44-67"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-44-68"><a id="__codelineno-44-68" name="__codelineno-44-68" href="#__codelineno-44-68"></a>
+</span><span id="__span-44-69"><a id="__codelineno-44-69" name="__codelineno-44-69" href="#__codelineno-44-69"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">assertDatabaseUrl</span><span class="p">(</span><span class="n">DataSource</span><span class="w"> </span><span class="n">dataSource</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">expected</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">SQLException</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-44-70"><a id="__codelineno-44-70" name="__codelineno-44-70" href="#__codelineno-44-70"></a><span class="w">        </span><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">Connection</span><span class="w"> </span><span class="n">connection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dataSource</span><span class="p">.</span><span class="na">getConnection</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-44-71"><a id="__codelineno-44-71" name="__codelineno-44-71" href="#__codelineno-44-71"></a><span class="w">            </span><span class="n">assertThat</span><span class="p">(</span><span class="n">connection</span><span class="p">.</span><span class="na">getMetaData</span><span class="p">().</span><span class="na">getURL</span><span class="p">()).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="n">expected</span><span class="p">);</span>
+</span><span id="__span-44-72"><a id="__codelineno-44-72" name="__codelineno-44-72" href="#__codelineno-44-72"></a><span class="w">        </span><span class="p">}</span>
+</span><span id="__span-44-73"><a id="__codelineno-44-73" name="__codelineno-44-73" href="#__codelineno-44-73"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-44-74"><a id="__codelineno-44-74" name="__codelineno-44-74" href="#__codelineno-44-74"></a>
+</span><span id="__span-44-75"><a id="__codelineno-44-75" name="__codelineno-44-75" href="#__codelineno-44-75"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">loadFixture</span><span class="p">(</span><span class="n">DataSource</span><span class="w"> </span><span class="n">dataSource</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-44-76"><a id="__codelineno-44-76" name="__codelineno-44-76" href="#__codelineno-44-76"></a><span class="w">        </span><span class="k">new</span><span class="w"> </span><span class="n">ResourceDatabasePopulator</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ClassPathResource</span><span class="p">(</span><span class="n">path</span><span class="p">)).</span><span class="na">execute</span><span class="p">(</span><span class="n">dataSource</span><span class="p">);</span>
+</span><span id="__span-44-77"><a id="__codelineno-44-77" name="__codelineno-44-77" href="#__codelineno-44-77"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-44-78"><a id="__codelineno-44-78" name="__codelineno-44-78" href="#__codelineno-44-78"></a><span class="p">}</span>
+</span></code></pre></div>
+<h4 id="vs-code">VS Code에서 실행하고 결과 확인<a class="headerlink" href="#vs-code" title="Permanent link">&para;</a></h4>
+<ol>
+<li><strong>테스트 설정 확인</strong> — MicroServer VS Code에서 <code>workspace</code>를 열고 <code>workspace/.vscode/settings.json</code>의 <code>java.test.config</code>에 <code>microserver-runtime-local</code>이 있는지 확인한다. 이 항목의 <code>vmArgs</code>가 <code>local</code> 프로파일과 외부 리소스 경로를 전달한다.</li>
+<li>
+<p><strong>Runtime 테스트 설정 선택</strong> — <code>java.test.defaultConfig</code>가 다른 구성을 가리키면 이번 실행에 사용할 이름을 아래처럼 지정한다. 기존 <code>java.test.config</code> 항목들은 유지한다. <a href="../multi_project_setup/#73">VS Code 테스트 설정</a></p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-45-1"><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a><span class="nt">&quot;java.test.defaultConfig&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;microserver-runtime-local&quot;</span>
+</span></code></pre></div>
+</li>
+<li>
+<p><strong>테스트 실행</strong> — Runtime의 <code>MyBatisMapperIntegrationTest.java</code>를 열고 클래스 위의 <strong>Run Tests</strong>를 누른다. 테스트가 자체 Spring 컨텍스트를 띄우므로 6.3절의 Runtime 실행은 종료한 상태에서 진행해도 된다.</p>
+</li>
+<li><strong>결과 확인</strong> — 왼쪽 <strong>Testing</strong> 패널에서 테스트 클래스를 펼치고 아래 두 메서드가 모두 통과했는지 확인한다. 실패하면 해당 테스트를 선택해 <strong>Peek Output</strong>에서 예외 메시지와 기대값을 확인한다.</li>
 </ol>
 <table>
 <thead>
@@ -2571,7 +2853,7 @@
 <tbody>
 <tr>
 <td><code>queriesEachDatabaseThroughItsServiceAndMapper</code></td>
-<td>같은 키 <code>sample</code>을 조회해 Framework는 <code>Framework DB</code>, Business는 <code>Business DB</code>를 반환한다.</td>
+<td>각 JDBC URL이 담당 H2 DB를 가리키고, <code>sample</code> 조회 결과가 각각 <code>Framework DB</code>와 <code>Business DB</code>다. Business DB의 <code>missing</code> 조회는 <code>null</code>이다.</td>
 </tr>
 <tr>
 <td><code>registersOnlyTheStatementsOwnedByEachFactory</code></td>
@@ -2579,7 +2861,21 @@
 </tr>
 </tbody>
 </table>
-<p>이 테스트는 각 H2 DB에 fixture를 넣은 뒤 서비스를 호출한다. 테스트 결과는 Testing 패널에서 확인한다. <a href="../../01_datasource/mybatis_integration_verification/">기존 통합 테스트와 fixture 예제</a></p>
+<div class="admonition tip">
+<p class="admonition-title">Testing 패널에 Runtime 테스트가 보이지 않을 때</p>
+<p>파일을 복사한 뒤에도 <strong>Testing → microserver-runtime</strong> 아래가 비어 있으면 VS Code가 새 테스트 소스 폴더를 아직 반영하지 않았을 수 있다. 실제로 Gradle에서는 테스트가 통과했지만, VS Code가 <code>src/test/java</code>와 <code>src/test/resources</code>를 프로젝트에 반영하기 전에는 목록에 나타나지 않았다.</p>
+<ol>
+<li>명령 팔레트(macOS <code>⌘⇧P</code>, Windows <code>Ctrl+Shift+P</code>)에서 <strong>Java: Reload Projects</strong>를 실행하고 프로젝트 가져오기가 끝날 때까지 기다린다.</li>
+<li><strong>Testing</strong> 패널에서 <strong>microserver-runtime → io.github.microserverlab.microserver.runtime.mybatis → MyBatisMapperIntegrationTest</strong>가 나타나는지 확인한다. 목록이 갱신되지 않으면 패널 상단의 <strong>새로 고침(↻)</strong> 을 누른다.</li>
+<li>Runtime 쪽 테스트 클래스 행의 <strong>▶</strong>를 누른다. 구성 선택창이 뜨면 <strong>microserver-runtime-local</strong>을 고르고, 두 테스트 메서드에 초록 체크가 표시되는지 확인한다.</li>
+</ol>
+<p>기존 <code>microserver</code>에도 같은 이름의 테스트가 있다. 실행 대상은 Testing 패널에서 누른 테스트 행으로 정해지고, 구성 선택창은 그 실행에 전달할 옵션을 정한다.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">기동 확인과 통합 테스트의 차이</p>
+<p>6.3절의 기동 로그는 두 커넥션 풀이 초기화됐음을 보여준다. 이 절의 테스트는 웹 서버 없이 Spring 컨텍스트를 띄우고, 두 로컬 H2 인메모리 DB에 fixture를 실행해 실제 SQL 결과를 검증한다. 코드의 JDBC URL 기대값과 SQL은 2.1절의 로컬 H2 예시를 기준으로 한다.</p>
+<p><a href="../../01_datasource/mybatis_integration_verification/">기존 통합 테스트와 fixture 예제</a></p>
+</div>
 <table>
 <thead>
 <tr>
@@ -2610,10 +2906,21 @@
 </tr>
 </tbody>
 </table>
-<div class="admonition note">
-<p class="admonition-title">기동 확인과 SQL 검증</p>
-<p>기동 로그는 Spring 컨텍스트 초기화 결과를 보여준다. 실제 SQL이 올바른 DB에서 실행되는지는 fixture를 넣고 매퍼를 호출해 검증한다. 테스트 프로파일 전달과 패키징·실행 검증은 후속 가이드에서 이어간다.</p>
-</div>
+<h2 id="7">7. 구성 완료와 다음 단계<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<h3 id="71">7.1 완료 기준<a class="headerlink" href="#71" title="Permanent link">&para;</a></h3>
+<p>아래 항목을 모두 확인하면 <strong>DataSource·MyBatis 공통 프로젝트 구성</strong>을 완료한 것이다.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>공통 구성 등록</strong> — Framework Starter를 사용하는 Runtime에서 두 DataSource, JDBC 트랜잭션 관리자, MyBatis 세션이 자동 구성된다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>두 경로로 기동 확인</strong> — Gradle과 VS Code에서 Runtime을 각각 <code>local</code>로 실행하고, 두 Hikari 풀의 <code>Start completed</code>와 Runtime의 <code>Started</code> 로그를 확인했다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>업무 SQL 연결 확인</strong> — Runtime의 업무 매퍼와 SQL XML을 배치하고 Business 세션에 연결했다.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>매퍼 통합 테스트 통과</strong> — Runtime의 <code>MyBatisMapperIntegrationTest</code>에서 같은 키가 두 DB의 서로 다른 값을 반환하고, 각 Factory에 담당 SQL만 등록되는지 확인했다.</li>
+</ul>
+<h3 id="72">7.2 다음 단계 — 통합 테스트와 패키징·실행 검증<a class="headerlink" href="#72" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Gradle 테스트 실행 정리</strong> — 터미널에서도 <code>local</code> 프로파일과 외부 리소스 경로를 전달해 Runtime 통합 테스트를 재현한다.</li>
+<li><strong>Runtime 실행 JAR 생성</strong> — <code>bootJar</code>로 패키징하고, Framework 라이브러리와 실행에 필요한 MyBatis 리소스가 포함됐는지 확인한다.</li>
+<li><strong>패키징된 JAR 실행</strong> — 외부 리소스 경로를 지정해 <code>java -jar</code>로 실행하고, <code>local</code> 활성화와 두 DB 풀의 기동을 확인한다.</li>
+</ol>
 
 
 
